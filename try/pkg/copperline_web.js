@@ -122,6 +122,28 @@ export class WebEmu {
         return v1;
     }
     /**
+     * Whether the floppy controller is mid-access: a drive selected with
+     * its motor running. Narrower than `fdd_led()`, which stays lit while a
+     * deselected drive keeps its motor latched on, possibly long after the
+     * guest stopped writing; a page that saves disk images between accesses
+     * (the Web Player Kit's save poll) waits on this instead.
+     * @returns {boolean}
+     */
+    fdd_busy() {
+        const ret = wasm.webemu_fdd_busy(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * DFn's own activity LED: lit while that drive's motor is latched on,
+     * selected or not. False for a drive that is not connected or past DF3.
+     * @param {number} drive
+     * @returns {boolean}
+     */
+    fdd_drive_led(drive) {
+        const ret = wasm.webemu_fdd_drive_led(this.__wbg_ptr, drive);
+        return ret !== 0;
+    }
+    /**
      * Floppy activity LED: lit while any drive's motor runs.
      * @returns {boolean}
      */
@@ -191,15 +213,23 @@ export class WebEmu {
      * recognised by signature rather than by name. Always write-protected;
      * use `insert_floppy_writable` when the page will offer an export.
      * @param {number} drive
-     * @param {Uint8Array} bytes
+     * @param {Uint8Array | number[]} bytes
      * @param {string} name
      */
     insert_floppy(drive, bytes, name) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_insert_floppy(this.__wbg_ptr, drive, ptr0, len0, ptr1, len1);
+        const val3 = +drive;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.webemu_insert_floppy(this.__wbg_ptr, val3, ptr0, len0, ptr1, len1);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -211,15 +241,23 @@ export class WebEmu {
      * involved. Compressed containers, DMS, IPF and SCP throw because their
      * decoded representation cannot be written back in the original format.
      * @param {number} drive
-     * @param {Uint8Array} bytes
+     * @param {Uint8Array | number[]} bytes
      * @param {string} name
      */
     insert_floppy_writable(drive, bytes, name) {
-        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_insert_floppy_writable(this.__wbg_ptr, drive, ptr0, len0, ptr1, len1);
+        const val3 = +drive;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.webemu_insert_floppy_writable(this.__wbg_ptr, val3, ptr0, len0, ptr1, len1);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -233,9 +271,10 @@ export class WebEmu {
      * @returns {boolean}
      */
     key_event(code, pressed) {
+        const val2 = +pressed;
         const ptr0 = passStringToWasm0(code, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_key_event(this.__wbg_ptr, ptr0, len0, pressed);
+        const ret = wasm.webemu_key_event(this.__wbg_ptr, ptr0, len0, val2);
         return ret !== 0;
     }
     /**
@@ -276,14 +315,21 @@ export class WebEmu {
      * Fit a Kickstart/AROS ROM (and optional extended ROM) from bytes and
      * cold-reset, as if the chips had been swapped and the machine power
      * cycled. 256 KiB Kickstart 1.x images are mirrored up automatically.
-     * @param {Uint8Array} rom
-     * @param {Uint8Array | null} [ext]
+     * @param {Uint8Array | number[]} rom
+     * @param {Uint8Array | number[] | null} [ext]
      */
     load_rom(rom, ext) {
-        const ptr0 = passArray8ToWasm0(rom, wasm.__wbindgen_malloc);
-        const len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(ext) ? 0 : passArray8ToWasm0(ext, wasm.__wbindgen_malloc);
-        var len1 = WASM_VECTOR_LEN;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(rom, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(ext) ? 0 : passArray8ToWasm0(ext, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
         const ret = wasm.webemu_load_rom(this.__wbg_ptr, ptr0, len0, ptr1, len1);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
@@ -299,7 +345,7 @@ export class WebEmu {
      * Host-side settings do not travel with the state (they are not part of
      * the machine): a page that keeps its own volume, drive-sound or floppy
      * speed choices should re-apply them after a load.
-     * @param {Uint8Array} blob
+     * @param {Uint8Array | number[]} blob
      */
     load_state(blob) {
         const ptr0 = passArray8ToWasm0(blob, wasm.__wbindgen_malloc);
@@ -425,7 +471,7 @@ export class WebEmu {
         return v1;
     }
     /**
-     * @param {Uint8Array} packet
+     * @param {Uint8Array | number[]} packet
      */
     netplay_receive(packet) {
         const ptr0 = passArray8ToWasm0(packet, wasm.__wbindgen_malloc);
@@ -449,13 +495,15 @@ export class WebEmu {
     }
     /**
      * @param {number} drive
-     * @param {Uint8Array} bytes
+     * @param {Uint8Array | number[]} bytes
      * @param {boolean} writable
      */
     netplay_stage_disk(drive, bytes, writable) {
+        const val2 = +drive;
+        const val3 = +writable;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_netplay_stage_disk(this.__wbg_ptr, drive, ptr0, len0, writable);
+        const ret = wasm.webemu_netplay_stage_disk(this.__wbg_ptr, val2, ptr0, len0, val3);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -515,13 +563,15 @@ export class WebEmu {
     /**
      * Validate an image without touching the live drive. Empty bytes mean eject.
      * @param {number} drive
-     * @param {Uint8Array} bytes
+     * @param {Uint8Array | number[]} bytes
      * @param {boolean} writable
      */
     netplay_validate_disk(drive, bytes, writable) {
+        const val2 = +drive;
+        const val3 = +writable;
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_netplay_validate_disk(this.__wbg_ptr, drive, ptr0, len0, writable);
+        const ret = wasm.webemu_netplay_validate_disk(this.__wbg_ptr, val2, ptr0, len0, val3);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -549,11 +599,19 @@ export class WebEmu {
      * @param {number | null} [floppy_drives]
      */
     constructor(model, video, floppy_drives) {
-        var ptr0 = isLikeNone(model) ? 0 : passStringToWasm0(model, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        var len0 = WASM_VECTOR_LEN;
-        var ptr1 = isLikeNone(video) ? 0 : passStringToWasm0(video, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        var len1 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_new(ptr0, len0, ptr1, len1, !isLikeNone(floppy_drives), isLikeNone(floppy_drives) ? 0 : floppy_drives);
+        const val3 = +(isLikeNone(floppy_drives) ? 0 : floppy_drives);
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = isLikeNone(model) ? 0 : passStringToWasm0(model, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(video) ? 0 : passStringToWasm0(video, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.webemu_new(ptr0, len0, ptr1, len1, !isLikeNone(floppy_drives), val3);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -788,7 +846,7 @@ export class WebEmu {
      * socket -> the guest). The queue is unbounded and the UART consumes it
      * at the emulated baud rate, so pace large transfers with
      * `serial_input_backlog` instead of pushing megabytes at once.
-     * @param {Uint8Array} bytes
+     * @param {Uint8Array | number[]} bytes
      */
     serial_send(bytes) {
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
@@ -839,6 +897,17 @@ export class WebEmu {
         wasm.webemu_set_autocrop(this.__wbg_ptr, autocrop);
     }
     /**
+     * Port-2 CD32 buttons. Superseded by `set_cd32_buttons_port`.
+     * @param {boolean} play
+     * @param {boolean} rwd
+     * @param {boolean} ffw
+     * @param {boolean} green
+     * @param {boolean} yellow
+     */
+    set_cd32_buttons_port2(play, rwd, ffw, green, yellow) {
+        wasm.webemu_set_cd32_buttons_port2(this.__wbg_ptr, play, rwd, ffw, green, yellow);
+    }
+    /**
      * The CD32 pad's extra buttons on either port (red/blue arrive through
      * `set_joystick_port` as fire/button2).
      * @param {number} port
@@ -850,17 +919,6 @@ export class WebEmu {
      */
     set_cd32_buttons_port(port, play, rwd, ffw, green, yellow) {
         wasm.webemu_set_cd32_buttons_port(this.__wbg_ptr, port, play, rwd, ffw, green, yellow);
-    }
-    /**
-     * Port-2 CD32 buttons. Superseded by `set_cd32_buttons_port`.
-     * @param {boolean} play
-     * @param {boolean} rwd
-     * @param {boolean} ffw
-     * @param {boolean} green
-     * @param {boolean} yellow
-     */
-    set_cd32_buttons_port2(play, rwd, ffw, green, yellow) {
-        wasm.webemu_set_cd32_buttons_port2(this.__wbg_ptr, play, rwd, ffw, green, yellow);
     }
     /**
      * Enable motion-adaptive LACE field merging. The browser defaults this
@@ -909,6 +967,19 @@ export class WebEmu {
         }
     }
     /**
+     * Port-2 joystick state. Superseded by `set_joystick_port`, kept
+     * because it is the published page-glue API.
+     * @param {boolean} up
+     * @param {boolean} down
+     * @param {boolean} left
+     * @param {boolean} right
+     * @param {boolean} fire
+     * @param {boolean} button2
+     */
+    set_joystick_port2(up, down, left, right, fire, button2) {
+        wasm.webemu_set_joystick_port2(this.__wbg_ptr, up, down, left, right, fire, button2);
+    }
+    /**
      * Digital joystick state for either port (1 or 2): the page's
      * keyboard-joystick mapping, or a Gamepad API bridge. Marks the port as
      * a joystick, which is what makes two-player work -- a second pad takes
@@ -925,19 +996,6 @@ export class WebEmu {
      */
     set_joystick_port(port, up, down, left, right, fire, button2) {
         wasm.webemu_set_joystick_port(this.__wbg_ptr, port, up, down, left, right, fire, button2);
-    }
-    /**
-     * Port-2 joystick state. Superseded by `set_joystick_port`, kept
-     * because it is the published page-glue API.
-     * @param {boolean} up
-     * @param {boolean} down
-     * @param {boolean} left
-     * @param {boolean} right
-     * @param {boolean} fire
-     * @param {boolean} button2
-     */
-    set_joystick_port2(up, down, left, right, fire, button2) {
-        wasm.webemu_set_joystick_port2(this.__wbg_ptr, up, down, left, right, fire, button2);
     }
     /**
      * Whether the page is drawing a monitor bezel around the picture. A
@@ -1000,9 +1058,10 @@ export class WebEmu {
      * @param {string} device
      */
     set_port_device(port, device) {
+        const val2 = +port;
         const ptr0 = passStringToWasm0(device, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
         const len0 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_set_port_device(this.__wbg_ptr, port, ptr0, len0);
+        const ret = wasm.webemu_set_port_device(this.__wbg_ptr, val2, ptr0, len0);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -1063,7 +1122,7 @@ export class WebEmu {
     }
     /**
      * Feed bytes from the host, split anywhere.
-     * @param {Uint8Array} bytes
+     * @param {Uint8Array | number[]} bytes
      */
     spectate_receive(bytes) {
         const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
@@ -1135,11 +1194,21 @@ export class WebEmu {
      * @param {string} controller
      */
     start_netplay(player, code, delay, window, controller) {
-        const ptr0 = passStringToWasm0(code, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len0 = WASM_VECTOR_LEN;
-        const ptr1 = passStringToWasm0(controller, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
-        const len1 = WASM_VECTOR_LEN;
-        const ret = wasm.webemu_start_netplay(this.__wbg_ptr, player, ptr0, len0, delay, window, ptr1, len1);
+        const val3 = +player;
+        const val4 = +delay;
+        const val5 = +window;
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passStringToWasm0(code, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passStringToWasm0(controller, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.webemu_start_netplay(this.__wbg_ptr, val3, ptr0, len0, val4, val5, ptr1, len1);
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
@@ -1211,14 +1280,14 @@ export function start() {
 function __wbg_get_imports() {
     const import0 = {
         __proto__: null,
-        __wbg___wbindgen_is_undefined_6cff064c44e0d823: function(arg0) {
+        __wbg___wbindgen_is_undefined_be5b34249ff1fc15: function(arg0) {
             const ret = arg0 === undefined;
             return ret;
         },
-        __wbg___wbindgen_throw_bb96b2010945f0bc: function(arg0, arg1) {
+        __wbg___wbindgen_throw_4c88d8bf264fd984: function(arg0, arg1) {
             throw new Error(getStringFromWasm0(arg0, arg1));
         },
-        __wbg_debug_3853dbaf0bca30f9: function(arg0) {
+        __wbg_debug_29e5044b8c3730bb: function(arg0) {
             console.debug(arg0);
         },
         __wbg_error_757e9472f8410341: function(arg0, arg1) {
@@ -1232,20 +1301,20 @@ function __wbg_get_imports() {
                 wasm.__wbindgen_free(deferred0_0, deferred0_1, 1);
             }
         },
-        __wbg_error_dd408a7b3cb542dd: function(arg0) {
+        __wbg_error_d1fc0193610e0e39: function(arg0) {
             console.error(arg0);
         },
-        __wbg_info_726982aff9befe16: function(arg0) {
+        __wbg_info_ef9e889444913d2f: function(arg0) {
             console.info(arg0);
         },
-        __wbg_log_e6372b4fbfc9f81e: function(arg0) {
+        __wbg_log_ff86bbb34c295e21: function(arg0) {
             console.log(arg0);
         },
-        __wbg_new_227d7c05414eb861: function() {
+        __wbg_new_bb74001155cb8ca8: function() {
             const ret = new Error();
             return ret;
         },
-        __wbg_now_8b265300afd5f2b9: function() {
+        __wbg_now_463ac581d2fc7ea3: function() {
             const ret = Date.now();
             return ret;
         },
@@ -1253,49 +1322,48 @@ function __wbg_get_imports() {
             const ret = arg0.now();
             return ret;
         },
-        __wbg_performance_3fcf6e32a7e1ed0a: function(arg0) {
+        __wbg_performance_7e4e4494fdc9d07a: function(arg0) {
             const ret = arg0.performance;
             return ret;
         },
-        __wbg_stack_3b0d974bbf31e44f: function(arg0, arg1) {
+        __wbg_stack_575c4e0918581b9c: function(arg0, arg1) {
             const ret = arg1.stack;
             const ptr1 = passStringToWasm0(ret, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
             const len1 = WASM_VECTOR_LEN;
-            getDataViewMemory0().setInt32(arg0 + 4 * 1, len1, true);
-            getDataViewMemory0().setInt32(arg0 + 4 * 0, ptr1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 1, len1, true);
+            getDataViewMemory0().setInt32((arg0 >>> 0) + 4 * 0, ptr1, true);
         },
-        __wbg_static_accessor_GLOBAL_THIS_466428f93b4eaa76: function() {
-            const ret = typeof globalThis === 'undefined' ? null : globalThis;
+        __wbg_static_accessor_GLOBAL_THIS_003ee833af9699fc: function() {
+            const ret = typeof globalThis === 'undefined' ? undefined : globalThis;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_static_accessor_GLOBAL_c7aea38d4de089bc: function() {
-            const ret = typeof global === 'undefined' ? null : global;
+        __wbg_static_accessor_GLOBAL_e4293fb22cbe77da: function() {
+            const ret = typeof global === 'undefined' ? undefined : global;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_static_accessor_SELF_42d4fae05e59267a: function() {
-            const ret = typeof self === 'undefined' ? null : self;
+        __wbg_static_accessor_SELF_53bb20457401453d: function() {
+            const ret = typeof self === 'undefined' ? undefined : self;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_static_accessor_WINDOW_e0db14a0eba6a812: function() {
-            const ret = typeof window === 'undefined' ? null : window;
+        __wbg_static_accessor_WINDOW_b5e0810bfecb7feb: function() {
+            const ret = typeof window === 'undefined' ? undefined : window;
             return isLikeNone(ret) ? 0 : addToExternrefTable0(ret);
         },
-        __wbg_warn_917d7f727ab78481: function(arg0) {
+        __wbg_warn_228ff2257384d295: function(arg0) {
             console.warn(arg0);
         },
-        __wbindgen_cast_0000000000000001: function(arg0, arg1) {
+        __wbindgen_generic_0000000000000001: function(arg0, arg1) {
             // Cast intrinsic for `Ref(String) -> Externref`.
             const ret = getStringFromWasm0(arg0, arg1);
             return ret;
         },
         __wbindgen_init_externref_table: function() {
             const table = wasm.__wbindgen_externrefs;
-            const offset = table.grow(4);
             table.set(0, undefined);
-            table.set(offset + 0, undefined);
-            table.set(offset + 1, null);
-            table.set(offset + 2, true);
-            table.set(offset + 3, false);
+            table.set(1024, undefined);
+            table.set(1025, null);
+            table.set(1026, true);
+            table.set(1027, false);
         },
     };
     return {
@@ -1370,7 +1438,8 @@ function getFloat64ArrayMemory0() {
 }
 
 function getStringFromWasm0(ptr, len) {
-    return decodeText(ptr >>> 0, len);
+    ptr = ptr >>> 0;
+    return decodeText(getUint8ArrayMemory0().subarray(ptr, ptr + len));
 }
 
 let cachedUint32ArrayMemory0 = null;
@@ -1443,18 +1512,18 @@ function takeFromExternrefTable0(idx) {
     return value;
 }
 
-let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+let cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 cachedTextDecoder.decode();
 const MAX_SAFARI_DECODE_BYTES = 2146435072;
 let numBytesDecoded = 0;
-function decodeText(ptr, len) {
-    numBytesDecoded += len;
+function decodeText(bytes) {
+    numBytesDecoded += bytes.length;
     if (numBytesDecoded >= MAX_SAFARI_DECODE_BYTES) {
-        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true, fatal: true });
+        cachedTextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
         cachedTextDecoder.decode();
-        numBytesDecoded = len;
+        numBytesDecoded = bytes.length;
     }
-    return cachedTextDecoder.decode(getUint8ArrayMemory0().subarray(ptr, ptr + len));
+    return cachedTextDecoder.decode(bytes);
 }
 
 const cachedTextEncoder = new TextEncoder();
@@ -1545,9 +1614,17 @@ function initSync(module) {
     return __wbg_finalize_init(instance, module);
 }
 
+let __wbg_init_promise;
 async function __wbg_init(module_or_path) {
     if (wasm !== undefined) return wasm;
+    if (__wbg_init_promise === undefined) {
+        __wbg_init_promise = __wbg_init_once(module_or_path);
+        __wbg_init_promise.catch(() => { __wbg_init_promise = undefined; });
+    }
+    return __wbg_init_promise;
+}
 
+async function __wbg_init_once(module_or_path) {
 
     if (module_or_path !== undefined) {
         if (Object.getPrototypeOf(module_or_path) === Object.prototype) {
