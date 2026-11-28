@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copperline 1.3.0: a DeMoN II freezer, faster wait loops and lossless clips - Copperline News</title>
+<meta name="description" content="Copperline 1.3.0 is the third feature release of the 1.x series: a DeMoN II freezer cartridge for the A500, a precise CPU core that skips proven wait loops without changing timing, UAE commands and crash unwinding for the VS Code debugger, lossless APNG clips, a desktop interface drawn at window resolution, per-drive floppy LEDs and native Wayland drag and drop.">
+<meta name="theme-color" content="#0a0d16">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Copperline 1.3.0: a DeMoN II freezer, faster wait loops and lossless clips">
+<meta property="og:description" content="Copperline 1.3.0 is the third feature release of the 1.x series: a DeMoN II freezer cartridge for the A500, a precise CPU core that skips proven wait loops without changing timing, UAE commands and crash unwinding for the VS Code debugger, lossless APNG clips, a desktop interface drawn at window resolution, per-drive floppy LEDs and native Wayland drag and drop.">
+<meta property="og:url" content="https://copperline.dev/news/copperline-1-3-0.html">
+<meta property="og:image" content="https://copperline.dev/assets/news/1-3-0/hamazing-apng-frame.jpg">
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Copperline News" href="https://copperline.dev/news/feed.xml">
+
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../style.css">
+<script src="../assets/nav.js" defer></script>
+<script data-goatcounter="https://linuxjedi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="nav__brand" href="../">
+    <img src="../assets/copperline-icon.png" alt="" width="34" height="34"><span>Copperline</span>
+  </a>
+  <nav class="nav__links" id="nav-menu" aria-label="Main navigation">
+    <a href="../#features">Features</a>
+    <a href="../#download">Download</a>
+    <a href="../try/">Try</a>
+    <a href="../docs/">Docs</a>
+    <a href="../news/">News</a>
+    <a class="nav__extra" href="../#community">Community</a>
+    <a class="nav__extra" href="../projects/">Projects</a>
+    <a class="nav__extra" href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
+    <a class="nav__extra" href="https://discord.gg/HDTjt3tYAC">Discord</a>
+    <a class="nav__extra" href="https://www.patreon.com/cw/Copperline">Patreon</a>
+  </nav>
+  <div class="nav__social">
+    <a class="nav__icon" href="https://github.com/CopperlineHQ/Copperline" target="_blank" rel="noopener" aria-label="Copperline on GitHub" title="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" hidden>Light mode</button>
+    <button class="nav__toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="nav__burger" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="section"><article class="post">
+<a class="post__back" href="./">&lt; all news</a>
+<span class="post__date">28 November 2026 &middot; release</span>
+<h1>Copperline 1.3.0: a DeMoN II freezer, faster wait loops and lossless clips</h1>
+<p>Copperline 1.3.0 is the third feature release of the 1.x series. It adds a DeMoN II freezer cartridge for the A500, Buster expansion-bus arbitration on the big-box Amigas, and a precise CPU core that retires a guest's wait loops in bulk, so software that polls for an interrupt runs several times faster without losing cycle accuracy. The VS Code debugger serves the Amiga Assembly extension's UAE commands and unwinds a crash to the line that caused it, clips can be saved as lossless animated PNGs, the desktop interface's text boxes take copy, paste and IME input, each floppy drive has its own activity LED, and drag and drop works under native Wayland. Board address decode, 68010 and 68000 timing and a long list of chipset details are corrected, and every fix made on the 1.x branch since 1.2.0 is included.</p>
+<h2>DeMoN II freezer cartridge</h2>
+<p>The A500 and A500+ can now take gerbilbyte's DeMoN II, an Action Replay-style freezer that plugs into the side expansion port. Fit it with <code>--cartridge demon2 --cartridge-rom PATH</code>, <code>[cartridge] model = "demon2"</code> or the configuration screen's <strong>System &rarr; Freezer cartridge</strong> row, and give it a 256 KiB EPROM image built for the board, such as the DeMoN II build of Action Replay 5; no image is bundled. The model follows the board's CPLD: 1 MiB of cartridge RAM, CPU writes to the custom registers snooped so the monitor can show write-only registers, entry on reset, on the freeze button or on its programmed CIA triggers through a level-7 vector override, and the stealth jumper that hides the bank again when execution leaves the cartridge. Freeze from the menu, with <code>Cmd+Shift+B</code> / <code>Alt+Shift+B</code>, headless with <code>--freeze-after</code> or through the control protocol; the cartridge's RAM and state travel in save states. See <a href="../docs/configuration/#freezer-cartridge">freezer cartridge</a>.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/demon2-diagrom-menu.png"><img src="../assets/news/1-3-0/demon2-diagrom-menu.png" width="716" height="540" alt="DiagROM V2.1's main menu in cyan on black, listing system info, audio, memory, IRQ/CIA, graphics, port, drive and keyboard tests, with a status line showing a 68000 and 512kB of chip RAM" loading="lazy"></a>
+<figcaption>John Hertell's DiagROM, built for the DeMoN II, running from the emulated cartridge's EPROM on an A500 with Kickstart 1.3: the cartridge takes the reset at power-on. Its <a href="../assets/news/1-3-0/demon2-diagrom-sysinfo.png">system information screen</a> confirms it is running from the DeMoN ROM at <code>$A80000</code>.</figcaption>
+</figure>
+<h2>Faster wait loops, same cycles</h2>
+<p>A lot of Amiga software waits by spinning: a tight loop polls a flag in memory until an interrupt handler sets it. The precise CPU core used to execute every turn of such a loop. It now proves at run time that a loop's turns repeat exactly (no opcode matching, and no writes, chip-bus or device accesses in the turn) and retires them in bulk up to the next interrupt or device event, the way a CPU halted in <code>STOP</code> already sleeps. The machine ends in the same state, at the same colour clock, as executing every turn would leave it, so this is on by default; <code>COPPERLINE_WAIT_SKIP=0</code> turns it off. A loop polling fast RAM runs about 5x faster on a 68020 and one polling from the caches about 17x on a 68040. Whole programs gain less, since they also do real work: emulating 40 seconds of Desire's Inside the Machine on an A1200 with a 68040 takes 16.4 s of host time instead of 1.2.0's 21.4 s. Thanks to TronMetatron, whose Video Toaster effects spent 90% of their time in one such loop.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/wait-skip-benchmark.png"><img src="../assets/news/1-3-0/wait-skip-benchmark.png" width="1200" height="600" alt="Bar chart of host seconds to emulate 40 s of Desire's Inside the Machine: an A1200 with a 68040 takes 21.4 s in 1.2.0 and 16.4 s in 1.3.0; with a 68020, 10.3 s and 8.6 s" loading="lazy"></a>
+<figcaption>Host seconds to emulate 40 seconds of Desire's Inside the Machine on an A1200 with Kickstart 3.1, best of three interleaved runs on an Apple M5 MacBook Pro.</figcaption>
+</figure>
+
+<p>The <code>STOP</code> fast-forward and <code>[cpu] jit</code> batches now share one event horizon. The CD32's Akiko, the Picasso II+ and GVP Graffity retrace interrupts and the Toccata's FIFO report their next event, so a CPU halted in <code>STOP</code> wakes on time for them, and a board that cannot predict its events keeps naps short instead of being taken as idle.</p>
+<h2>Debugging from VS Code</h2>
+<p>The DAP adapter now serves the debugger features the <a href="https://marketplace.visualstudio.com/items?itemName=prb28.amiga-assembly">Amiga Assembly</a> extension offers for FS-UAE and WinUAE, so its <code>emulatorType: "copperline"</code> sessions get them too. The Debug Console takes the UAE debug adapter's commands (<code>m</code> dumps or disassembles memory, <code>M</code> writes it, <code>d</code> and <code>c</code> disassemble CPU code and Copper lists, <code>h</code> prints help), expressions accept its memory references and binary numbers, hovering a label or watching an address register expands the memory there, and the extension's disassembly and number-format commands work. A Segments scope lists the program's hunks and address registers show the label they point into.</p>
+<p>When an exception breakpoint stops a program (an address error, an illegal instruction), the call stack now continues through the exception frame into the instruction that raised it, at its source line, with that code's registers and stack, and the exception details name the faulting address. See <a href="../docs/dap/">the DAP guide</a>.</p>
+<h2>Clips, recording and the desktop</h2>
+<p>Clips can be saved as APNG (animated PNG) as well as GIF: choose <strong>Recording &rarr; Clip Format</strong>, set <code>[recording] clip_format = "apng"</code>, or give <code>--gif-after</code> a path ending in <code>.png</code>. An APNG is lossless: HAM and AGA pictures keep every colour instead of being reduced to 256, frames store only what changed, so the file is usually much smaller than the GIF, and 50 and 60 fps clips play at their real rate. GIF stays the default, and GIF clips no longer play some frames slowly in browsers. The configuration screen gains a Recording page (<strong>A/V &amp; Emu &rarr; Recording</strong>) for the clip format, length and frame rate and the video format.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/clip-hamazing-apng.png"><img src="../assets/news/1-3-0/clip-hamazing-apng.png" width="716" height="540" alt="Animated: Desire's Hamazing demo, a robot and a toy monkey on a sofa under a swinging lamp that relights the room, in HAM6" loading="lazy"></a>
+<figcaption>Five seconds of Desire's Hamazing on a stock A500, saved as an APNG: every one of the HAM6 scene's more than 600 colours kept, in 4.0 MB against 8.8 MB for the same clip as a 256-colour GIF. <a href="../assets/news/1-3-0/clip-stateoftheart-apng.png">Spaceballs' State of the Art</a> comes to 1.0 MB as an APNG and 2.2 MB as a GIF.</figcaption>
+</figure>
+<p>The configuration screen, the menu and the status bar are now drawn with egui over the picture at the window's own resolution, instead of being painted into the emulator's frame and scaled with it. They look, click and navigate as before, but a value box being typed in is now a real text field with selection, copy, paste and IME input, and the Boot Priority page scrolls through long drive lists. The interface and the inspector windows move to egui 0.37 and wgpu 30.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/ui-config-1.3.0.png"><img src="../assets/news/1-3-0/ui-config-1.3.0.png" width="1432" height="1226" alt="The Machine Configuration screen in a Copperline 1.3.0 window: model buttons from A1000 to CD32, a page list from System to A/V and Emu, and the System page's chipset, Agnus, Denise, video, clock, identify board, RTG card and freezer cartridge rows" loading="lazy"></a>
+<figcaption>The configuration screen in 1.3.0, now drawn by egui at the window's own resolution, here in a Retina window. It looks as it did in 1.2.0; what changed is underneath.</figcaption>
+</figure>
+<p>Each floppy drive now shows its own activity LED: the label on a drive's disk button lights amber while that drive's motor runs, so a two-drive copy shows which drive is working. The overall FDD LED follows the motors too, instead of going dark whenever software deselects a drive that is still spinning. Thanks to abrasion66 for the suggestion.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/ui-floppy-leds-statusbar-before-after.png"><img src="../assets/news/1-3-0/ui-floppy-leds-statusbar-before-after.png" width="1320" height="368" alt="Two crops of the status bar: on top both floppy drive buttons are blue and the FDD light is dark; below, the DF1 button's label and the FDD light are amber while DF0 stays blue" loading="lazy"></a>
+<figcaption>The status bar of an A1200 with two drives: idle (top), and while Workbench opens the Extras disk in DF1 (bottom), when DF1's button lights amber and DF0's stays dark. <a href="../assets/news/1-3-0/ui-floppy-leds.png">The whole window</a>.</figcaption>
+</figure>
+<p>On Linux, files dragged from a file manager now arrive under native Wayland, as they already did on X11, XWayland, macOS and Windows: Copperline takes them from the compositor itself, always as a copy. Copy and paste in Copperline's text boxes and debugger console use the same connection, so compositors such as Hyprland and niri keep working. Thanks to abrasion66 for the report.</p>
+<h2>Expansion bus and motherboards</h2>
+<ul>
+<li><strong>Buster:</strong> the A2000, A3000 and A4000 model the chip that arbitrates the Zorro expansion bus. A2091, A4091 and A3000 SCSI DMA run on the machine clock and are resumable, so the CPU, display DMA, interrupts and save states see transfers in progress. The DIP Buster and Super Buster grant rules, native Zorro III configuration, port widths, slave waits and select collisions are modelled, memory TAS, CAS and CAS2 hold the bus through their operand cycles, and A3000 and A4000 configurations can choose Super Buster revision 7, 9 or 11 with <code>[machine] buster_revision</code>.</li>
+<li><strong>Address decode</strong> on the Gary, Gayle and Fat Gary boards follows the Commodore specifications: the custom registers repeat every <code>$200</code>, the CIAs answer across <code>$A00000</code>-<code>$BFFFFF</code> on the boards that decode them that way, each on its own data byte, the Kickstart ROM is mirrored where each board mirrors it, and OVL covers the range each board's overlay covers.</li>
+<li><strong>Timing:</strong> the A3000 and A4000 take the ROM timing their jumpers set, Ramsey's control writes take effect at the next refresh and its RAM cycles cost what its mode makes them cost, and a long access to the custom registers is two word cycles on every machine.</li>
+</ul>
+<h2>CPU</h2>
+<ul>
+<li><strong>68010:</strong> instructions take the 68010's own times from the M68000 user's manual, with internal clocks where they fall in the instruction; about 700 of 1,900 instruction forms used to run on another CPU's figures. MULU, MULS, DIVU and DIVS, branches and interrupt sampling follow the 68010 too. Where photographs of an A500 with a 68010 disagree with the manual, the measurement wins.</li>
+<li><strong>68000 address errors</strong> leave the registers and the exception frame as an A500 does, for every addressing mode and for JMP, JSR and DBcc to an odd address.</li>
+<li>The CPU core returns to the published <code>m68k</code> 0.18.3, which carries these changes upstream.</li>
+</ul>
+<h2>Chipset</h2>
+<ul>
+<li><strong>ECS super-hires colours:</strong> ECS Denise pairs two super-hires pixels into one colour register and shows the high and low bit pairs of each colour nibble on alternate pixels, so super-hires screens on the A500+, A600 and A3000 now show the colours the hardware shows.</li>
+<li><strong>Blitter:</strong> area fill works in ascending mode, and with both fill bits set it is exclusive, as on an A500; a line blit that only steps sideways leaves BZERO set; on the A1200 and A4000 the final destination write goes ahead of a waiting CPU.</li>
+<li><strong>Display gate:</strong> Denise opens its display window at the line's first fetched bitplane word, so under BRDRBLNK a line with no bitplanes is black edge to edge, plane-less Copper rulers vanish as they do on an A1200, a BRDRBLNK toggle lands on the pixel it should, and sprites are clipped by the same gate on every chipset. The real-machine photographs in the vAmigaTS suite settled these.</li>
+<li><strong>Tall screen modes:</strong> DblPAL, DblNTSC, Productivity and the other programmable modes count past line 512 in VPOSR and VPOSW, and sprites, the Workbench pointer among them, can sit below it.</li>
+<li><strong>AGA:</strong> HAM6 keeps both nibbles of the colours it holds, BPLAM applies to HAM and after the dual-playfield priority, HBSTRT/HBSTOP and DIWHIGH take Lisa's fine bits, six-plane HAM works in super-hires, and FMODE.SSCAN2 scan-doubles individual sprites.</li>
+<li><strong>Interlace:</strong> an interlaced screen whose window stops on the long field's last line no longer shows its fields woven in the wrong order (the Video Toaster switcher was the visible case), and native screenshots weave alternating field images in the order they were drawn.</li>
+</ul>
+<h2>Fixes</h2>
+<ul>
+<li>Mouse buttons and joystick controls held through a reset stay held, so holding both mouse buttons through <code>Ctrl+Amiga+Amiga</code> opens Kickstart's Early Startup Control, as on a real Amiga. Thanks to abrasion66.</li>
+<li>Workbench 1.3 no longer shows the year as 1978 with an MSM6242 battery clock fitted: the clock counts years since 1900, as AROS, WinUAE and vAmiga do. Thanks to abrasion66.</li>
+<li>Save states are deterministic with a host folder's files locked or a sound card that has played at more than one rate, keep the 68040/68060 MMU translation cache, and are refused by a build whose built-in board firmware differs instead of hanging the guest.</li>
+<li>A control-protocol client arms reverse history on its first reverse, step or breakpoint request instead of on connect, and the rewind ring is shared by the window, the debugger, GDB and control clients.</li>
+<li>A netplay spectator catching up on a long backlog no longer fails with "setup data exceeds receive window".</li>
+<li>The bundled zz9k crypto board verifies RSA-4096 signatures instead of going offline, and its elliptic-curve arithmetic no longer branches on secret values (RUSTSEC-2026-0387).</li>
+</ul>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/early-startup-before-after.png"><img src="../assets/news/1-3-0/early-startup-before-after.png" width="1432" height="596" alt="Side by side: Copperline 1.2.0 back at the Kickstart 3.1 insert-disk screen, and Copperline 1.3.0 showing Amiga Early Startup Control with Boot Options, Display Options and Expansion Board Diagnostic buttons" loading="lazy"></a>
+<figcaption>The same scripted reset on an A1200 with both mouse buttons held: 1.2.0 let go of the buttons at the reset, 1.3.0 keeps them held and Kickstart 3.1 opens Early Startup Control.</figcaption>
+</figure>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-3-0/msm6242-year-before-after.png"><img src="../assets/news/1-3-0/msm6242-year-before-after.png" width="1432" height="593" alt="Side by side: Workbench 1.3's AmigaDOS window printing Tuesday 28-Nov-78 in Copperline 1.2.0 and Saturday 28-Nov-26 in Copperline 1.3.0" loading="lazy"></a>
+<figcaption>Workbench 1.3 with its battery clock set to 28 November 2026: 1.2.0's clock gave Kickstart 1.3 a year it read as 1978.</figcaption>
+</figure>
+<h2>Before upgrading</h2>
+<ul>
+<li><strong>Every netplay peer needs 1.3.0.</strong></li>
+<li><strong>Recreate RetroArch save states after updating the core.</strong></li>
+<li><strong>Desktop save states from 1.2.0 still load</strong>, and a factory A500 state resumes with byte-identical frames, but 1.2.0 cannot read 1.3.0 states: the expansion-board chunk moved to version 2 for the Buster arbiter. A 1.2.0 state with a <code>[zz9k]</code> board loads, but the board goes offline at its next request; boot that machine afresh and save a new state.</li>
+<li><strong>Control-protocol clients</strong> that want reverse history from the moment they attach send <code>reverse_anchor</code> first.</li>
+<li><strong>Emulated timing has moved</strong> for the 68010, long custom-register writes on OCS and ECS, the A3000 and A4000 memory and ROM, and Denise's display gate, so <code>--expect-screenshot</code> references and input scripts recorded with 1.2.0 may need to be made again. The wait-loop skip changes no timing.</li>
+<li><strong><code>--gif-after</code> with a path ending in <code>.png</code> or <code>.apng</code> now writes an APNG.</strong></li>
+<li><strong>No configuration key or command-line option is removed or renamed.</strong></li>
+</ul>
+<p>Thanks to the patrons who pay for the hardware used to check the emulation, to abrasion66 for four reports and suggestions that each became a fix, to TronMetatron for the Toaster workload behind the wait-loop work, to gerbilbyte for publishing the DeMoN II design and dmcoles for the Action Replay 5 source, to Dirk Hoffmann for the vAmigaTS suite and its real-machine photographs, and to everyone who reported problems on Discord.</p>
+<p><a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/tag/v1.3.0">Download Copperline 1.3.0</a> <a class="btn btn--ghost" href="../try/">Try in your browser</a></p>
+<p>Downloads cover macOS, Linux x86-64, Windows x64/ARM64 installers and ZIPs, and three RetroArch platforms. The Windows installers and ZIPs are not code-signed yet, because the SignPath Foundation certificate is still being issued, so SmartScreen may show <strong>Windows protected your PC</strong>: choose <strong>More info &rarr; Run anyway</strong>. See the <a href="../code-signing/">code signing policy</a>. Homebrew users can run <code>brew update</code> followed by <code>brew upgrade copperline</code>. The release includes a PDF manual and checksums. Read the <a href="https://github.com/CopperlineHQ/Copperline/releases/tag/v1.3.0">full release notes</a> or <a href="https://github.com/CopperlineHQ/Copperline/compare/v1.2.0...v1.3.0">changelog</a>.</p>
+
+</article></section>
+</main>
+
+<footer class="footer">
+  <div class="footer__inner">
+    <img src="../assets/copperline-icon.png" alt="" width="40" height="40" class="footer__icon">
+    <div class="footer__cols">
+      <p class="footer__lic">
+        Copperline is free software under the
+        <a href="https://github.com/CopperlineHQ/Copperline/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPL v3 or later</a>.
+      </p>
+      <p class="footer__colophon">
+        Hosted on GitHub Pages with self-hosted fonts and privacy-friendly analytics.
+      </p>
+    </div>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="../docs/">Docs</a>
+      <a href="../news/">News</a>
+      <a href="../news/feed.xml">RSS</a>
+      <a href="../projects/">Projects</a>
+      <a href="../#community">Community</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="https://discord.gg/HDTjt3tYAC">Discord</a>
+      <a href="https://www.patreon.com/cw/Copperline">Patreon</a>
+      <a href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
