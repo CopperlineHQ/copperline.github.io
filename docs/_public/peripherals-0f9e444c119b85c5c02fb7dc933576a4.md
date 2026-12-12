@@ -1240,8 +1240,23 @@ and monitor switch). The core blitter operations (fill, copy, invert,
 template, pattern, line, and planar) execute into VRAM on the doorbell, the
 four MNTVA pixel formats (8-bit paletted, 15-bit, 16-bit 565, 32-bit) scan
 out with hardware sprite compositing when the driver switches to RTG, and
-synthetic 60 Hz vblank status pulses drive `WaitVerticalSync`. `ACC_OP`
-surface ops and exotic minterms remain stubbed.
+synthetic 60 Hz vblank status pulses drive `WaitVerticalSync`. The firmware
+byteswaps a blit's coordinates, pitches and offsets but not its `rgb` pen
+words or a planar-to-direct colour table, so a pen's pixel is the word's
+last byte at 8 bits, its first two bytes at 15 and 16 bits, and all four
+bytes at 32 bits. A planar-to-direct blit works in the pen domain, as the
+firmware's `p2d_rect` does: the destination pixel maps back to the first
+colour-table entry below `(1 << depth) - 1` that holds it (pen 0 if none),
+the minterm combines that pen with the source pen as a byte -- an inverted
+source covers only the enabled planes within the depth, while a complemented
+destination pen, like NOR, NAND and NEOR, is a whole byte -- and the result
+selects the entry stored. At 8 bits the firmware stores
+nothing. At 15 and 16 bits the firmware's lookup reads `dp[x]` through a
+32-bit pointer, comparing the pixel pair at byte `4x` with the whole entry
+word; the model compares pixel `x` with the pixel the entry stores, which is
+what the lookup is for. p96cts, whose BltBitMap scenes passed under the
+earlier bitwise-colour model, has not been run against this one. `ACC_OP`
+surface ops remain stubbed.
 
 ## Video Toaster 4000 and Video Flyer (`toaster/`, `flyer/`)
 
@@ -1445,7 +1460,9 @@ behaviours gate that transport, both pinned against a real CD32 (a filmed
 cold boot plus the `tools/cd32-probe` rows): a freshly loaded disc pays the
 mechanism's spin-up before the first lead-in dump delivers entries (~8.8 s
 from a cold power-on, ~3.5 s for a change on a warm drive; a guest reset
-keeps the disc spinning, so warm reboots skip it), and an in-flight dump is
+keeps the disc spinning, so warm reboots skip it, and does not stop the
+tray either, so a disc loaded just before a reset still lands when the tray
+settles, as the CDTV drive's does), and an in-flight dump is
 finished before the drive acts on the next queued command. Together these
 hold the Kickstart driver's first TOC transaction -- and every I/O request
 queued behind it, the boot screen's one-shot `CD_CHANGESTATE` included --
@@ -1547,6 +1564,71 @@ from a save state byte-identical to an uninterrupted one, and a unit
 test holds it to that down to 8 kbps streams.
 A save state records each file's path, format, and sector byte length and
 reopens (re-indexes) it on load.
+
+## Host optical drives (`cdrom/host.rs`)
+
+A host CD/DVD drive is a third `CdImage` backend beside the plain-file and
+CHD ones, so every CD consumer (SCSI and ATAPI targets, Akiko, the CDTV
+drive) reads a real disc through the same `read_data_sector`/
+`read_audio_sector`/`read_raw_sector`/`subcode_frame` calls as an image.
+`CdImage::load` recognises a drive name before it looks at extensions: a
+drive letter with nothing after it, or `\\.\X:`, that `GetDriveTypeW`
+calls a CD-ROM on Windows; an `sr` block device (major 11) on Linux; the
+whole medium of an `IOCDMedia`/`IODVDMedia`/`IOBDMedia` on macOS. Only
+paths written as devices are ever looked up, so image paths cost nothing.
+
+The platform backends are small: the table of contents, and reads by area
+-- cooked 2048-byte user data, CD-DA frames, and for a CD-ROM XA track the
+2336 bytes after a Mode 2 sector's header (`TrackKind::Mode2_2336`). Only
+calls an unprivileged user may make are used, so a CD drive needs none of
+the host-disk broker (`blockdev`); macOS shares its `authopen` path. The
+image layer synthesizes raw frames and regenerates Q subcode exactly as for
+a cooked image without stored subcode. Per host:
+
+- Windows: the formatted TOC with LBA addresses for the tracks and the
+  full TOC (format 2) for each session's disc type; cooked data as a plain
+  read of `\\.\X:`, CD-DA and Mode 2 through `IOCTL_CDROM_RAW_READ`. Its
+  `XAForm2` fallback reads Form 2 only, so a Form 1 sector it refuses is
+  read cooked and rebuilt (`cdrom::mode2_form1_payload`: data subheader,
+  EDC, P/Q parity over a zeroed address).
+- Linux: the CD-ROM layer's TOC ioctls, with XA read from the mode byte of
+  each data track's first sector (`CDROMREADRAW`), since the sr driver's
+  own probe behind `CDROMMULTISESSION` is off by default (`xa_test`).
+- macOS: the full TOC with the MSF bit set, the form the SCSI layer
+  corrects from BCD. The whole node of CD media is 2352-byte frames
+  (`IOCDMedia::read` asks for area `$F8`), so every CD read is a
+  `DKIOCCDREAD`, data cut from whole sectors by the mode byte; only DVD and
+  Blu-ray media, read as one Mode 1 track, take plain 2048-byte reads.
+
+The controllers read a sector on the emulation thread when the guest's
+timing calls for it, which a drive that must seek or spin up cannot match.
+Reads therefore go through a cache of 16-sector runs (clipped to their
+track, so one read never mixes areas), and a worker thread fetches the
+eight runs after the last one read; a miss reads the run synchronously,
+and a run that fails is retried sector by sector so one bad sector costs
+only itself. The bytes never depend on the cache, so a host disc gives the
+same emulated timeline as an image of it.
+
+A disc is identified by its table of contents and, where it has a data
+track, a hash of that track's volume descriptor (sector 16), read as it
+goes in. The drive retries the descriptor read once. If both attempts
+fail, the current mount remains usable, but reopening a data disc without
+its original hash fails. Discs with only audio tracks can reopen by
+layout alone because a second read of their audio need not match.
+Ejecting the emulated disc (`CdImage::release_host_drive`, from
+`ScsiCdRom::eject`; Akiko and the CDTV drop the image) closes the drive and
+empties the cache, so the host can eject the real disc. The drive is also
+let go when it reports a change of medium (Linux `CDROM_MEDIA_CHANGED` and
+drive status, the Windows media-change count; macOS revokes the descriptor
+instead), which every read that goes to the drive asks and a cached read
+asks at most every half second, and so does the worker before each run it
+fetches. A drive let go is reopened by the next read and must hold the same
+disc, or the read fails. A save state stores the drive name, table of
+contents, fingerprint, layout and whether the drive was let go
+(`CdImageState::Host`); a held drive is reopened and proved on load, one
+let go only when the guest reads it. If the descriptor could not be read,
+in-process rewind and run-ahead reuse the original open drive and check
+for a media change before resuming.
 
 ## RTC (`rtc.rs`)
 

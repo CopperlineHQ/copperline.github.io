@@ -266,16 +266,20 @@ timestamps. Every flag repeats:
 | `--insert-disk-after SECS DFN PATH` | Insert a disk image into `df0`..`df3` |
 | `--defer-disk-insert SECS DFN` | Start with DFN empty and insert its configured disk at SECS |
 | `--eject-disk-after SECS DFN` | Eject the disk in DFN at SECS, leaving the drive empty ([below](#ejecting-floppy-disks)) |
-| `--insert-cd-after SECS PATH` | Swap the CD image (`.cue`, `.iso`, `.nrg`, `.chd`) in the machine's CD drive |
+| `--insert-cd-after SECS PATH` | Swap the CD image (`.cue`, `.iso`, `.nrg`, `.chd`), or the disc in a host CD/DVD drive (`D:`, `/dev/sr0`; see [Host CD and DVD drives](host-cd.md)), into the machine's CD drive |
 | `--freeze-after SECS` | Press the fitted freezer cartridge's button at SECS |
 | `--expect-screenshot SECS PATH [TOLERANCE]` | Compare the frame at SECS with a PNG ([above](#screenshot-expectations)) |
 | `--script FILE` | Read scripted-input directives from FILE ([below](#input-recording-and-script-files)) |
 | `--record-input PATH` | Record all machine-bound input for the whole run and write it as a script to PATH on exit |
 
 KEY is a raw key code in decimal, `0x45` or `$45` form, or a name:
-letters, digits, `space`, `return`, `tab`, `esc`, `del`, `backspace`,
+letters, digits, `space`, `return`, `tab`, `esc`, `del`, `backspace`, `help`,
 `up`/`down`/`left`/`right`, `f1`-`f10`, `shift`/`lshift`/`rshift`, `caps`,
-`ctrl`, `lalt`/`ralt` and `lami`/`rami`. Names ignore case. A digit names
+`ctrl`, `lalt`/`ralt`, `lami`/`rami`, the punctuation keys `grave`, `minus`,
+`equal`, `backslash`, `lbracket`, `rbracket`, `semicolon`, `quote`, `comma`,
+`period` and `slash`, and the keypad's `kp0`-`kp9`, `kpperiod`, `kpenter`,
+`kpminus`, `kpplus`, `kpstar`, `kpslash`, `kplparen` and `kprparen`. Names
+ignore case, and `-` and `_` in them. A digit names
 that digit's key, so `0` is the zero key; write raw key code 0 as `0x00`. The
 `--joy-after` controls are `up`, `down`, `left`, `right`, `red` (or `fire`),
 `blue`, and the CD32 pad's `green`, `yellow`, `play`, `rwd` and `ffw`.

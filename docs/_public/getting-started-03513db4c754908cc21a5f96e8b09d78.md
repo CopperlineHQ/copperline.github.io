@@ -17,9 +17,10 @@ system requirements, installation, building from source, and initial setup.
   Debian/Ubuntu.
 - **Windows ARM64 source builds:** LLVM `clang` on `PATH` for Internet netplay's
   crypto backend (or disable `netplay-internet`).
-- **Boot ROM:** Copperline includes the open-source [AROS](http://www.aros.org/)
-  Kickstart replacement and boots it by default. It also runs real Kickstart
-  ROMs (1.x through 3.2, plus the CDTV and CD32 extended ROMs) and
+- **Boot ROM:** Copperline boots its open-source
+  [AROS fork](https://github.com/CopperlineHQ/AROS_ROM) by default.
+  It also runs real Kickstart ROMs (1.x through 3.2, plus the CDTV and
+  CD32 extended ROMs) and
   [DiagROM](https://www.diagrom.com/). Use a single-file 512 KiB image or
   a 256 KiB Kickstart 1.x image; Copperline mirrors the latter across its
   512 KiB ROM window. See [ROM formats](configuration.md#top-level).
@@ -151,10 +152,11 @@ converter](import-uae.md). Where they land depends on the package:
 | AppImage | The separate `Copperline-X.Y.Z-<arch>-tools.tar.gz` release asset. Unpack it anywhere; set `COPPERLINE_BIN` to the AppImage path so `copperline-ctl` can launch the emulator. |
 
 `copperline-ctl` launches the `copperline` beside it when one is there; the
-[DAP chapter](../debugger/dap.md) lists the full lookup order. Source and
-Homebrew builds also install `flyerclip` and `flyer-convert` (for
-`[video_slot]` Video Flyer clips) and `copperline-net-helper` (for bridged
-networking on Linux).
+[DAP chapter](../debugger/dap.md) lists the full lookup order. Source
+builds also produce `flyerclip` and `flyer-convert` (for `[video_slot]`
+Video Flyer clips) and `copperline-net-helper` (for bridged networking on
+Linux); the Homebrew formula installs only the three programs above, like
+the other packages.
 
 ## Building from source
 
@@ -167,6 +169,35 @@ Use the binary in `target/release/` for emulation. `--release` is a Cargo
 build option, not a Copperline command-line flag. Unoptimized debug builds
 are too slow for real-time emulation.
 ```
+
+### Profile-guided builds
+
+The released Linux, macOS and Windows packages are built with
+profile-guided optimisation (PGO): the compiler arranges the emulator's hot
+paths from execution counts measured on a running copy instead of from
+static guesses. The emulated machine is identical; the host CPU cost is a
+fifth to a quarter lower (see
+[the measurements](../internals/jit-performance.md#profile-guided-release-builds)).
+To build the same way from source, on Linux or macOS, or under Git Bash on
+Windows:
+
+```sh
+rustup component add llvm-tools
+tools/pgo-build.sh
+```
+
+The binaries land in `target/<host-triple>/release/`, not `target/release/`,
+because the script names the target explicitly. It builds twice with
+training runs in between, and the instrumented build is the slower of the
+two, so it takes about three times as long as a plain release build. The
+training boots the bundled AROS ROM, some of the `timing-test` probes and a
+guest test program, and needs no Kickstart or disk image. It needs `bash`
+and the `llvm-profdata` from rustc's own `llvm-tools` component: a
+distribution's copy from a different LLVM release rejects the profile.
+Arguments are passed on to `cargo build`, so the feature selections below
+work the same way. The final build links two programs at a time and peaks
+at about 15 GB of memory; `PGO_LINK_JOBS=1` links one at a time, in about
+8 GB.
 
 (cargo-features)=
 ### Cargo features
@@ -266,9 +297,9 @@ executable, and also leaves Coppersynth's and the modem's stored settings
 untouched; an explicit `--config` or a local `copperline.toml` still takes
 precedence.
 
-A machine booted on the bundled AROS ROM with no disk inserted shows the
-AROS logo on a black screen with the message "Waiting for bootable media"
-above a row of boot-media icons.
+While the bundled ROM waits for bootable media, a floppy disk and a CD
+take turns sliding into a drive beneath the Copperline logo. The ROM
+version appears below the drive.
 
 A `copperline.toml` beside the Copperline executable (on macOS, beside
 `Copperline.app`) boots straight into its machine, running, from any working

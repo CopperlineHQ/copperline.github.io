@@ -608,6 +608,7 @@ auto_launch = false        # true = the launcher runs this file at once
 pacing_budget = "cycles"   # "cycles" (hardware-accurate) or "instructions"
 realtime_priority = false  # true = raise the pacer/audio thread priority
 warp_speed = "max"         # turbo limit: "2x", "4x", "8x", "16x", or "max"
+warp_input_yield = true    # warp drops to real time while you hold keys/buttons
 warp_boot = false          # warp the boot until storage goes idle
 warp_boot_idle = 10        # ...for this many emulated seconds
 # warp_until = 12.0        # or warp until an absolute emulated time
@@ -668,6 +669,15 @@ carried no information.)
   frequency depends on host throughput. Adjust it live from the **Warp Limit**
   menu item or `Cmd+Shift+W` / `Alt+Shift+W` (see [The window and its
   controls](ui.md)).
+- `warp_input_yield = true` (default) makes warp drop to real-time speed while
+  you hold a host key or a button on the guest's mouse, and for 0.75 s after
+  you let go. Under warp a short key press or click would otherwise last
+  seconds of emulated time: keys repeat, and the two clicks of a double-click
+  land too far apart to count. Scheduled and control-protocol input never
+  slows warp. Set it to `false` to keep warp at full speed while you use the
+  mouse and keyboard. The **Warp Settings -> Yield to Input** menu item and
+  the launcher's **Warp yields to input** row (*A/V & Emu*, *Emulation*) change
+  it too.
 - `warp_boot = true` accelerates boot sequences: from power-on, the machine
   runs unthrottled in warp mode (with audio muted) until storage activity
   (floppy and hard disk) remains idle for `warp_boot_idle` emulated seconds
@@ -714,17 +724,19 @@ carried no information.)
   determinism preconditions as reverse debugging apply -- a real-time clock
   and host disk writes are not rolled back.
 - `run_ahead_frames` reduces input latency in compatible windowed sessions.
-  Each refresh commits one ordinary frame, snapshots the machine, executes
-  the requested number of future frames, presents the last future image, and
-  restores the snapshot. Audio, serial output, and control events come only
-  from the committed frame; speculative output is discarded. The committed
-  machine timeline is therefore unchanged. This costs one whole-machine
-  snapshot per refresh and roughly `(run_ahead_frames + 1)`x realtime host
-  performance, so start at 1 and raise it only while the performance overlay
-  shows comfortable headroom. Large values also skip visible intermediate
-  animation.
+  A frame here is one whole video field (1/50 s on PAL, 1/60 s on NTSC).
+  Each refresh commits one field, snapshots the machine, executes the
+  requested number of future fields, presents the last future image, and
+  restores the snapshot, so every refresh shows a new field exactly that
+  many fields ahead of the committed machine. Audio, serial output, and
+  control events come only from the committed field; speculative output is
+  discarded. The committed machine timeline is therefore unchanged. This
+  costs one whole-machine snapshot per refresh and roughly
+  `(run_ahead_frames + 1)`x realtime host performance, so start at 1 and
+  raise it only while the performance overlay shows comfortable headroom.
+  Large values also skip visible intermediate animation.
 
-  Run-ahead stays inactive when a speculative frame could observe or change
+  Run-ahead stays inactive when a speculative field could observe or change
   host state that the snapshot cannot restore. This includes warp and
   headless capture, `[cpu] speed = "fastest"`, RTG output, rewind/reverse
   debugging, debugger stops, injected faults,
@@ -849,9 +861,7 @@ clock_mhz = 14.0    # optional; defaults to the model's stock speed
   Requires a 68020 or later: the 68000/68010 share one bus with the chipset
   and their floating-bus and prefetch semantics need the precise core, so
   `jit = true` on those models logs a note and stays precise (the
-  launcher greys the toggle). Known issue: the bundled AROS ROM's boot
-  screen may stay grey under JIT on some 020+ configurations (the guest
-  still runs; Kickstart ROMs are unaffected).
+  launcher greys the toggle).
 - `speed` (also `--cpu-speed`) picks how fast the JIT runs. `"fixed"` (the
   default) runs it at `clock_mhz`, deterministically. `"fastest"` is the
   equivalent of WinUAE's *Fastest possible* CPU setting: while the window
@@ -920,6 +930,13 @@ z3   = "0"           # Zorro III RAM (needs a 32-bit CPU): 64K..1G, power of two
 
 Sizes take a `K`, `M`, or (for Zorro III) `G` suffix -- `KB`/`KiB` and so
 on work too -- or a plain byte count, and must be multiples of 4 KiB.
+
+On a machine with the ECS 8372A Agnus (the `A500` and `A2000` profiles)
+and 512K of chip RAM, `slow` RAM is the Agnus's second DRAM bank, as on
+the real boards: the CPU sees it at `$C00000`, and the custom chips reach
+it by DMA at `$080000`-`$0FFFFF`. A program whose blitter, bitplane or
+audio pointers stray above 512K therefore behaves as on that hardware
+([Chipset](../internals/chipset.md)).
 
 `init` controls cold power-on contents for writable system RAM. The default,
 `"zero"`, preserves Copperline's normal compatibility behaviour. `"random"`
@@ -1153,8 +1170,8 @@ it starts with, and its Alt-F keys from `REXX:CG`), `Assign HIIP:
 Toaster:Programs/Hiip_Support` (the image loaders and savers) and, for
 ToasterPaint and older CG pages, `Assign ToasterFonts: Toaster:PSFonts`.
 
-**Flyer clips.** The `flyerclip` program (built from source and Homebrew
-with Copperline) converts
+**Flyer clips.** The `flyerclip` program (built with Copperline from
+source) converts
 between video files and NewTek Video Flyer clips, the Flyer's own format:
 VTASC-coded NTSC composite fields and 16-bit stereo sound
 (`crates/flyerclip`, transcribed from NewTek's Flyer sources; the format is
@@ -1176,8 +1193,8 @@ with 3:2 pulldown, 60 frame video keeps every frame), and the four fields
 of each colour frame take the lines of four pictures in turn. The sound is
 resampled to the Flyer's 44.056 kHz.
 
-**The clip converter.** `flyer-convert` (built from source and Homebrew with
-Copperline; invoked standalone as `flyer-convert [--media DIR] [FILE|FOLDER...]`)
+**The clip converter.** `flyer-convert` (built with Copperline from source;
+invoked standalone as `flyer-convert [--media DIR] [FILE|FOLDER...]`)
 is the same conversion in a window of its own, drawn in the Toaster's style. With a
 Flyer fitted, a windowed Copperline starts it beside the machine, pointed
 at `media` (`converter = false` stops that); it runs on its own, can stay
@@ -1308,7 +1325,7 @@ scaling = "smooth"    # "smooth" (default, aspect fit) or "integer" (whole multi
 autocrop = false      # crop the window to the programmed display window (default false)
 deinterlace = true    # motion-adaptive interlace weaving (default true)
 phosphor = 0.0        # CRT persistence fraction, 0.0 (off) to 0.95
-shader = "none"       # "none" (default), "scanlines", "mask", "crt", or a .wgsl file
+shader = "none"       # "none" (default), "scanlines", "mask", "crt", "tv", or a .wgsl file
 shader_strength = 1.0 # how strongly the shader is mixed in, 0.0-1.0
 bezel = "off"         # monitor front: "off" (default), "1084", or "classic"
 # bezel_stickers = "stickers"  # folder of PNG stickers for the bezel (default: none)
@@ -1353,8 +1370,10 @@ upload (and of the CPU copy, when a menu or overlay makes the frame
 compose on the CPU) -- worth trying on a slow host that falls short of
 real time in a high-density window. Integer scaling looks the same either
 way (its whole-number blocks are point-sampled from the 1x texture); the
-smooth fit selects rows at canvas resolution instead of the finer texture
-grid, which fine interlaced detail can show. Captures are never affected.
+smooth fit samples at canvas resolution instead of the finer texture grid,
+which only shows where the canvas resamples the field (super-hires detail,
+the 4:3 canvas behind a monitor bezel, a programmable scan). Captures are
+never affected.
 
 The emulated framebuffer always carries the full overscan field Denise
 produces; `overscan` picks how much of it is presented. `"tv"` presents
@@ -1421,7 +1440,19 @@ flips the mode live ([remembered like any menu setting](ui.md#menu-settings-pers
 a separate question from what the canvas is. The default `"smooth"` fits the
 canvas to the window preserving its aspect ratio and interpolates, so the
 picture always uses the full window height (or width) whatever fraction the
-scale works out to. `"integer"` instead draws the canvas at whole-number
+scale works out to. Under the TV aspect the smooth fit draws from the
+unresampled canvas too (one host row per woven scanline) and squeezes it
+onto the 4:3 picture in that one interpolation step. It used to resample
+the field onto the 4:3 canvas first, picking whole rows, which dropped
+some scanlines and left a program's own one-line pattern (alternate black
+lines as a scanline effect, line-by-line dithering) uneven in the window.
+Every scanline now reaches the window, and such a pattern stays even in a
+window at least the picture's 1x size in physical pixels (716x537 plus the
+status bar). A smaller window has fewer pixel rows than the pattern has
+lines, so some lines blend into their neighbours whatever the scaler. The
+window keeps the size and shape of the 4:3 picture. While a host menu or
+panel is open the picture is drawn from the resampled 4:3 canvas, so the
+menu keeps its shape and the picture does not move. `"integer"` instead draws the canvas at whole-number
 multiples -- the largest that fits the window, measured in physical device
 pixels, and under the TV aspect a separate whole number per axis (below)
 -- centred in black borders and point-sampled: every canvas pixel becomes
@@ -1468,11 +1499,26 @@ enough for an 8:7 ratio. Odd scanline multiples stay crisp on progressive
 displays because woven line pairs are identical. `pixel_aspect = "square"`
 with `"integer"` keeps the multiples uniform and square, for side-by-side
 pixel comparisons. Switching integer scaling on in TV mode resizes the
-window to the unresampled canvas; interactive screenshots follow it, while
-scheduled captures keep the configured aspect geometry. Monitor bezels (`bezel`) use the resampled TV canvas under
-both scaling modes. Programmable (ECS/AGA VARBEAMEN) and RTG displays scale
-by uniform integer multiples. The menu's *Video Settings -> Scaling* item
-switches modes at runtime.
+window from the 4:3 picture to the unresampled canvas; interactive
+screenshots follow it, while scheduled captures keep the configured aspect
+geometry. Monitor bezels (`bezel`) use the resampled TV canvas under
+both scaling modes. The menu's *Video Settings -> Scaling* item switches
+modes at runtime.
+
+Programmable (ECS/AGA VARBEAMEN) displays, such as the 31 kHz DblNTSC,
+DblPAL and Productivity modes, are drawn at their own pixels under integer
+scaling. Smooth scaling stretches the mode's picture area (the part of the
+scan the mode leaves unblanked) across the whole display; integer scaling
+instead draws that area with one block of display pixels per Amiga pixel
+and per line, a whole number on each axis, picked as above to keep the
+area close to the aspect's shape (4:3 under the TV aspect). A DblNTSC
+640x400 screen, whose picture area is 784 super-hires pixels by 456 lines
+with its borders, draws at 2x2 blocks on a 1080p display (1568x912) and
+3x4 on 4K. A picture area wider or taller than the canvas (more than 570
+lines, say) is stretched onto it and scaled by a uniform whole number
+instead, as is everything while a bezel is drawn or a menu, panel or file
+drag is open over the display. Screenshots, frame dumps and recordings
+keep the stretched picture whichever way the window draws it.
 
 `autocrop` (default off) crops the window display to the active raster
 window the hardware programs rather than showing the entire TV aperture.
@@ -1535,7 +1581,7 @@ default so screenshots and frame dumps stay frame-exact.
 `COPPERLINE_PHOSPHOR=0.4` overrides the config for a single run.
 
 `shader` runs a GPU shader pass over the window's picture, for the tube
-look a phosphor trail on its own cannot give. Three presets are built in:
+look a phosphor trail on its own cannot give. Four presets are built in:
 
 - `"scanlines"` -- the line structure a 15 kHz set leaves between beam
   passes: a raised-cosine gap at the pitch of the emulated lines, with the
@@ -1559,6 +1605,17 @@ look a phosphor trail on its own cannot give. Three presets are built in:
   outline deepening the crop toward the rounded corners. A faint glass
   glow (the room light a real tube reflects) lifts on-face black, so the
   face keeps its silhouette even when the picture is dark.
+- `"tv"` -- an Amiga on a living-room television, through its RF modulator
+  or composite output: a less clean picture than the RGB monitor's. The
+  set rebuilds colour from a single signal, giving the colour-difference
+  channels about a third of the luma's bandwidth, so detail softens
+  slightly and colour runs a couple of pixels past its edges. The beam
+  swells with brightness, so the scanlines show in dark areas and all but
+  close up in bright ones. A slot mask replaces the grille, and light
+  scattered inside the thick face glass leaves a soft glow around anything
+  bright (halation, the "bloom" of a real tube). It draws the same bowed
+  glass as `"crt"`, so both bezels fit it, and like it keeps the raster
+  straight.
 
 `"none"` (the default; `"off"` is accepted for the same thing) presents the
 picture untouched, and any value ending in `.wgsl` is the path of a shader
@@ -1587,7 +1644,7 @@ the preset and the mix live, and the change is
 [remembered like any menu setting](ui.md#menu-settings-persist); the launcher's
 *A/V & Emu* tab (*Video* category) has *CRT shader* and *Shader strength*
 rows for the same.
-`COPPERLINE_SHADER=crt|scanlines|mask|none|PATH.wgsl` and
+`COPPERLINE_SHADER=crt|tv|scanlines|mask|none|PATH.wgsl` and
 `COPPERLINE_SHADER_STRENGTH=0.0..1.0` override the config for a single run.
 There is no command-line flag.
 
@@ -1625,8 +1682,8 @@ rounded corners crop into that border instead of into the picture, which
 the extra border keeps clear of the arcs.
 
 The bezel is independent of `shader` and composes with any preset: with
-`"crt"` the bowed tube face sits inside the opening for the full monitor
-look. Cmd+M (macOS) / Alt+M turns it off and back on to whichever front is
+`"crt"` (or `"tv"`) the bowed tube face sits inside the opening for the
+full monitor look. Cmd+M (macOS) / Alt+M turns it off and back on to whichever front is
 chosen and *Video Settings -> Monitor Bezel* picks the front, both
 [remembered like any menu setting](ui.md#menu-settings-persist); the
 launcher's *Monitor bezel* row (*A/V & Emu*, *Video*) sets it too, and
@@ -1807,10 +1864,10 @@ runs on a second worker, so the main thread's redraw ends at hand-off;
 
 Pointing `shader` at a `.wgsl` file loads a fragment shader of your own into
 the same pass. The quickest start is to copy one of the presets --
-`src/video/window/shaders/scanlines.wgsl`, `mask.wgsl` or `crt.wgsl` in the
-source tree -- and edit its `fs_main`. The block between the
-`--- begin shared contract ---` and `--- end shared contract ---` markers in
-those files is the contract, and is byte-identical in all three.
+`src/video/window/shaders/scanlines.wgsl`, `mask.wgsl`, `crt.wgsl` or
+`tv.wgsl` in the source tree -- and edit its `fs_main`. The block between
+the `--- begin shared contract ---` and `--- end shared contract ---`
+markers in those files is the contract, and is byte-identical in all four.
 
 A shader must declare exactly these bindings and both entry points:
 
@@ -1823,7 +1880,8 @@ struct CrtUniforms {
     // x: strength, 0 (no-op) to 1 (full). y: scanline count across the
     // display height. zw: preset-internal, do not rely on them.
     params: vec4<f32>,
-    // Preset-internal and reserved; zero for a custom shader.
+    // y: hi-res pixels across the display rect. x and zw: preset-internal
+    // and reserved, zero for a custom shader.
     params2: vec4<f32>,
 };
 
@@ -1884,9 +1942,14 @@ Notes:
   half-texel inset is what keeps the status bar's separator hairline out of
   the bottom of a magnified picture.
 - Of the uniforms, a custom shader can count on `src_rect`, `size`,
-  `params.x` (strength) and `params.y` (scanline count). `params.z`,
-  `params.w` and `params2` carry the built-in presets' own look parameters,
-  are zero for a custom shader, and are reserved for future use.
+  `params.x` (strength), `params.y` (scanline count) and `params2.y` (the
+  picture's width in hi-res pixels, which `size.z` is not on a
+  high-density screen, where the window supersamples the texture).
+  `params.z`, `params.w`, `params2.x` and `params2.zw` carry the built-in
+  presets' own look parameters, are zero for a custom shader, and are
+  reserved for future use. A copy of `crt.wgsl` or `tv.wgsl` therefore
+  draws a flat face with no corner falloff; write the curvature and
+  vignette into the copy as constants to keep them.
 - Making strength `0.0` a visual no-op is a convention, not something the
   loader enforces, but the *Shader strength* control and
   `COPPERLINE_SHADER_STRENGTH` are only useful if you honour it.
@@ -2157,7 +2220,10 @@ than depending on whether a pad happens to be connected:
   Shell, an editor, or Workbench, and no keys are unexpectedly captured as
   joystick input. With no pad connected there is simply no joystick input.
 - `keyboard` -- use the keyboard-joystick mapping (cursor keys plus the fire
-  keys), so the port stays usable without a controller.
+  keys), so the port stays usable without a controller. Only the keys for
+  controls the port's device has are kept from the Amiga keyboard: on a
+  plain joystick the CD32 pad's extra keys, Return among them, still type
+  (see [Controller ports](ui.md#controller-ports)).
 
 With one joystick/CD32-pad port the mode picks its source. With two, both
 sources are in play -- the gamepad and the cursor-key mapping drive one
@@ -2261,6 +2327,46 @@ binding a key removes it from wherever it was before, including from the
 other mapping, so the two controllers can never fight over one key. Deleting
 the file restores the built-in layouts, as does the panel's **Defaults**
 button.
+
+(remapping-amiga-keys)=
+### Remapping Amiga keys
+
+A host key types the Amiga key in the same place on the keyboard, whatever
+the host layout prints on it, so the guest's own keymap decides what it
+types. Copperline reads the key's position (its scancode), not the symbol
+the host keymap gives it, so remapping a key in the host keymap --
+`xmodmap`, or an XKB option such as `ctrl:nocaps` -- does not reach the
+Amiga. The same `keymap.toml` carries a `[keyboard]` table that
+does: each entry moves one host key to another Amiga key, or to none at
+all. The **Amiga Keys** tab of the **Input Mapping...** panel edits it (see
+[Input mapping](ui.md#input-mapping)), and the file can be written by hand:
+
+```toml
+[keyboard]
+CapsLock = "ctrl"       # Caps Lock types Ctrl
+ControlLeft = "caps"    # and Left Ctrl types Caps Lock: a swap
+Insert = "help"         # a home for the Help key
+NumLock = "kplparen"    # and for the keypad brackets a PC keypad lacks
+ScrollLock = "kprparen"
+F11 = "none"            # F11 (Help by default) types nothing
+```
+
+Host keys are named as the [winit `KeyCode`](https://docs.rs/winit/0.30/winit/keyboard/enum.KeyCode.html)
+spells them (`CapsLock`, `ControlLeft`, `IntlBackslash`, `Numpad7`). The
+Amiga key is any name or raw key code `--press-after` takes (see
+[Scripted input events](headless.md#scripted-input-events)), or `none`.
+Host keys with no entry keep their own place. Entries a build does not recognise are skipped
+with a warning, and a file holding only a `[keyboard]` table keeps the
+built-in controller layouts.
+
+A key bound to a keyboard-controller control still drives the controller
+while that mapping drives a port, and types its Amiga key otherwise. The
+host shortcuts keep the host's own modifiers: `Cmd`/`Alt` shortcuts need the
+real key, whatever it types on the Amiga. On macOS the system reports the
+Caps Lock key only as a lock state, never as a press and release, so a
+`CapsLock` entry has no effect there. The remap is the desktop window's
+and `--terminal`'s; the libretro core and the web player take their keys
+from their own host's input mapping.
 
 ## `[serial]` -- serial port and MIDI
 
@@ -2939,7 +3045,8 @@ emulated time (as if the drive's analogue output were cabled to the
 machine), the sub-channel reports the live playback position, and the
 debugger's Audio tab shows the stream on its CD-DA row with the play
 state, track, and position. Discs swap at runtime like CDTV/CD32 media:
-the status bar's CD load/eject buttons, dropping a `.cue`/`.iso`/`.nrg`/`.chd`
+the status bar's CD load/eject buttons, the menu's **CD Drive** category (a
+disc in a host drive), dropping a `.cue`/`.iso`/`.nrg`/`.chd`
 on the window, the scheduled `--insert-cd-after SECS PATH` flag, or the
 control protocol's `media.cd.insert` all eject the current disc, run the
 tray for a second of emulated time, and mount the new one with a
@@ -3609,7 +3716,10 @@ insert_delay = 0.0        # emulated seconds after power-on to insert
 `image` takes a cue sheet, a bare `.iso` (single data track), a Nero
 `.nrg`, or a `.chd` -- MAME's compressed CHD CD format (v5, as chdman's
 `createcd` writes: LZMA/Deflate/FLAC-compressed hunks with data and audio
-tracks).
+tracks). It also takes one of the host's CD or DVD drives, named as the host
+names it (`D:`, `/dev/sr0`, `/dev/disk4`), to play the real disc in it; see
+[Host CD and DVD drives](host-cd.md). The same goes for a CD slot on
+`[scsi]`, `[ide]` or `[lide]`, and for `--insert-cd-after`.
 The disc mounts on the machine's CD controller: Akiko on CD32, the DMAC on
 CDTV.
 

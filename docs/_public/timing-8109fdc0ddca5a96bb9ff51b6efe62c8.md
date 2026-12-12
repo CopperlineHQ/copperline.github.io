@@ -125,6 +125,14 @@ renderer honours this through the captured run geometry: a below-$18 run
 origin keeps its raw fetch grid, and a line without a captured fetch
 paints nothing (vAmigaTS Agnus/DDF/DDF/oldhwstop3/4 A500 photos).
 
+A DIW write that sets or clears the vertical gate on the current line
+reaches the single-word DDF sequencer two colour clocks later. Its walk
+starts with the previous gate state and applies the change at that clock.
+If DDFSTRT already matched while the gate was closed, opening the gate
+cannot retroactively start that run. This lets a Copper list repoint
+bitplanes for a lower display band without consuming part of its first
+row before the band's first complete fetch.
+
 The $D8 stop holds on Alice exactly as on an ECS Agnus. Either relaxes it
 to $E0 (the canvas edge) while BEAMCON0 selects HARDDIS or VARBEAMEN, or
 BPLCON0 selects SHRES or UHRES (WinUAE's `check_harddis` rule); OCS has no
@@ -190,6 +198,38 @@ at hpos ~`$1E` on the panel's first line, which desynchronized BPL5 and BPL1
 (lo-res slots 6 and 7) from the other five planes and speckled the whole
 panel. Covered by the `ddfprobe-ddfmiss` golden probe, verified against
 vAmiga 5.0b1's `A1200_2MB` AGA setup.
+
+A DDFSTOP that fires before DDFSTRT on the line finds no run to stop, and the
+stop flop only latches while a run is up. So the run DDFSTRT then starts
+continues to the hardwired stop drain, as in the flop walk, and is not an
+empty window. A DDFSTOP above `$FF` lands below the start through the
+register mask the same way. The Aladdin AGA intro is the regression example
+(issue #1029). Its 64-bit screens program DDFSTRT `$38` / DDFSTOP `$0100`,
+expecting six lo-res gulps per line. Reading that pair as no fetch window
+left the Disney logo, the disk prompt, the Virgin screen and the title menu
+blank. Covered by the `ddfprobe-agaearlystop` golden probe.
+
+The value window has no run state, so three neighbouring rules are applied
+explicitly. A run that has stopped stays stopped for the line: a DDFSTOP
+written after the run's stop (or the hard stop) has fired cannot restart it,
+because only a DDFSTRT match starts a run. The outgoing value is held for the
+rest of that line (`record_ddfstop_write_after_run_end`), and the renderer
+takes the captured wide-FMODE row's word count rather than the largest window
+among the line's mid-line DDF writes. On Alice, a DDFSTRT below `$18` only
+latches BPHSTART and the run starts at SHW. The renderer therefore counts its
+words from `$18`, as the bus fetches them; OCS keeps the raw comparator
+origin. Finally, bitplane DMA only takes sprite 7's slot on a line inside the
+vertical display window, so a DDF pair armed during vertical blank leaves
+the sprite's control-word fetch on line `$19` alone. Covered by the
+`ddfprobe-agaearlystop2` and `ddfprobe-spr7vblank` golden probes.
+
+One case remains unmodelled. On an ECS Agnus or AGA Alice the DDFSTRT match also latches
+BPHSTART across the line end, and SHW at `$18` restarts a run from it. A
+DDFSTOP at or below `$18` clears that latch first, but a DDFSTOP between
+`$18` and DDFSTRT ends the restarted run instead, so the line fetches two
+runs: `$18` to DDFSTOP and DDFSTRT to `$D8`. The A500 ECS and A1200
+photographs of vAmigaTS `Agnus/DDF/DDF/hwstop2` agree on this. The value
+window keeps only the DDFSTRT run.
 
 Slow RAM at `$C00000` is arbitrated through Agnus *like chip RAM*: a CPU
 access to slow RAM contends with DMA even though the RAM is outside the
@@ -310,6 +350,16 @@ divider and every device tick are exact under batching, so observable timing
 is unchanged -- the accumulator is a host-CPU optimization only, and it is
 flushed to zero at every frame boundary (so it is never serialized into a
 save state).
+
+Interrupt requests are the exception: a source that rises inside a batch is
+only latched when the batch is applied, which can be long after it rose. A
+CPU access that waits out blitter-nasty DMA holds the batch for the whole
+wait, about a hundred lines for a large copy. CIA inputs keep the clock at
+which they rose and take their recognition deadline from it, and VERTB is
+not batched at all: the beam latches it at the wrap (see
+[](#vertb-across-a-stalled-access)). Other Paula sources raised by a batch
+(audio, disk, serial) still take their deadline from the point the batch is
+applied; no hardware capture covers them rising under a long stall.
 
 ### CPU vs blitter
 
@@ -455,7 +505,15 @@ before it leave the comparator dormant; at it, the comparator runs every
 eligible slot again and wakes the Copper at the slot it always would. A
 WAIT already at its position, including one held by a running blitter,
 gets no bound: the wake slot and the blitter-finished condition stay with
-the per-clock path. The bound is dropped by whatever can move the wake --
+the per-clock path. The position search counts every line at its own
+length, projecting NTSC's alternating long and short lines: a masked WAIT
+can be true for only a couple of colour clocks (`WAIT $FFDF,$FFDE` on line
+255 matches comparator positions `$DE` and `$DF` alone), so a bound
+counted at the arming line's length could land past the whole window and
+leave the Copper asleep to the field wrap
+(`ntsc_masked_line_255_wait_wakes_through_alternating_line_lengths`
+checks both phases against resolving the comparator afresh every clock).
+The bound is dropped by whatever can move the wake --
 a COPJMP strobe, VPOSW/VHPOSW, a DMACON write that changes the Copper's
 own DMA gate, a sleep/wake transition, reset -- and is never saved.
 
@@ -545,6 +603,20 @@ wait for the blitter to go idle.
   `copper_wait_evaluated_on_line_255_is_already_satisfied`,
   `copper_wait_fetched_at_the_end_of_line_255_is_evaluated_after_the_wrap`,
   and the vAmiga-verified `copprobe-wait255` golden render.
+- A WAIT whose masked target lies beyond every masked position of line
+  255 never releases and acts as the list end: the Copper halts until the
+  vertical-blank restart (`CopperWait::is_end_of_list`; `$FFFF,$FFFE` is
+  the usual form). Masking does not keep beam order, so the reachability
+  test takes the largest masked value of *any* position up to `$E2`, not
+  `$E2` masked: with HE `$D6`, `WAIT $FFDF,$FFD6` targets `$D6` and
+  releases at h=`$D6`, although `$E2` masks to only `$C2`. Judging it
+  unreachable halted the Commodore A600 dealer demo's lower-panel list,
+  which carries that WAIT in one of its two buffers, so the Copper never
+  reached the COP1LC rewrite that switches back to the main list and every
+  part behind it rendered black (issue 1068). Tests:
+  `sparse_horizontal_mask_wait_on_line_255_releases_before_line_end`,
+  `masked_unreachable_waits_are_end_of_list`, and the vAmiga-verified
+  `copprobe-wait255mask` golden render.
 - With BFD clear a position-satisfied wait parks while the blitter is
   busy and resumes once the scheduled blit consumes its slots; with BFD
   set it ignores a busy blitter.
@@ -772,6 +844,7 @@ classification of writes while BBUSY is set:
 | `BLTAFWM`, `BLTALWM` | Deferred | First/last-word masks captured by the scheduled state at BLTSIZE. |
 | `BLT[ABCD]PTH/PTL` | Deferred | Pointer writes do not retarget the already-scheduled transfer. |
 | `BLT[ABCD]MOD` | Deferred | Modulos captured at BLTSIZE. |
+| `BLTADAT` | Deferred | A USEA-off blit uses the value captured at BLTSIZE. A DMA loads each raw fetched word (before the FWM/LWM masks) into the register on its fetch slot, so a later USEA-off blit consumes the last fetched A word, not the last CPU-written one. |
 | `BLTBDAT` | Immediate, write-time shifter | The write runs the B barrel shifter with the BSH/DESC current at write time (unlike BLTADAT/BLTCDAT); USEB-off blits consume that latched hold word. Normal-mode completion resets the next write's old-word input; line completion preserves the raw B carry. B DMA also updates raw data and the hold. |
 | `BLTSIZE` | Deferred restart | A second start strobe drains the current blit first, then starts the replacement from the post-completion pointer state. |
 | `DMACON.DMAEN/BLTEN` | Immediate | Gate blitter bus grants immediately; clearing leaves BBUSY set and preserves the pending blit until re-enabled. |
@@ -781,6 +854,25 @@ No covered mid-operation write is modelled as ignored; less common writes
 are treated as deferred by draining first. Tests:
 `busy_bltcon0_write_disables_remaining_d_output_without_draining_blit`,
 `busy_bltsize_write_finishes_current_blit_then_starts_replacement`.
+
+A line blit steps ASH, SIGN and BSH inside the live BLTCON0/BLTCON1
+registers, and publishes that end state when BBUSY drops. A software write
+to either register while the line is busy replaces those fields outright.
+Every pixel the line then draws on a DMA slot steps the written value, as
+Agnus steps the live register. Rewriting the same control word therefore
+publishes the same end state as not writing it, and a chained line that
+reuses the control words starts from the stepped shifts. The line never
+publishes its snapshot over a written control word.
+
+Pixels that a later deferred write runs during its drain are different:
+hardware never clocks them before that write, so they leave the written
+control words alone. Code that programs its next blit without waiting
+writes BLTCON0/BLTCON1 first. The pointer write that follows drains the
+line, and the area clear behind it must still start from the written
+control words, not as a second line inheriting the old LINE bit and
+octant. Tests:
+`bltcon_writes_during_busy_line_survive_the_drain_into_the_next_blit`,
+`bltcon_rewrite_before_dma_clocked_line_pixels_keeps_stepping_shifts`.
 
 Writes after BBUSY has dropped, while the terminal cycles are still
 pending, program the next blit. They never reach the finishing one:
@@ -1061,6 +1153,37 @@ twice each. The previous five-CCK default recorded 36. This validates the
 combined Copper/interrupt/CPU/readback path, not an isolated measurement of
 the propagation delay at Paula's pins.
 
+(vertb-across-a-stalled-access)=
+### VERTB across a stalled access
+
+VERTB rises at the frame wrap, whatever the CPU is doing. When the CPU's
+next access is waiting for the chip bus -- an instruction fetched from chip
+RAM while a BLTPRI blit owns every slot -- the wrap can pass during the
+wait, and the deferred device batch is only applied once the access
+completes. VERTB is therefore not raised from the batch: the beam latches
+it in INTREQ at the wrap itself and starts its recognition deadline there.
+The stalled instruction's IPL poll, which reads Paula's live request and
+enable latches, sees the request, and the CPU takes VERTB at the end of
+that instruction, as on hardware, instead of one instruction later.
+
+Latching at the wrap also orders the request with what happens during the
+wait. A VERTB masked in INTENA at the wrap and enabled by a Copper MOVE
+later is recognised from the enable, as any newly exposed source is. A
+Copper MOVE that acknowledges VERTB after the wrap clears it for good. A
+request still pending at the next wrap, after a blit that holds the CPU for
+more than a frame, keeps the deadline its first edge armed. CIA TOD and the
+other frame-paced device work still run from the batch.
+
+The difference is visible. A frame's main loop that starts a nasty clear
+blit and then rewrites BLTAPT/BLTDPT for the next blit is interrupted by a
+VERTB handler that runs its own blit; taking the interrupt one instruction
+late lets the handler move BLTDPT after the main loop has written it, and
+the next clear lands in the wrong place. The regression example is the
+Vega demo Automa (issue #1076), whose starfield and line-drawn cube were
+left unerased. `timing-test/irqprobe-nastywrap.asm` reproduces it with a
+custom-register write and with a register load as the stalled instruction;
+vAmiga 4.4 renders both stripes green, as the golden does.
+
 ### CIA output phase and raw request visibility
 
 The CIA ICR latch, external output, Paula request latch and CPU recognition
@@ -1167,8 +1290,10 @@ Timers A and B propagate START through two count-enable stages on PHI2.
 Clearing START reads back immediately, but counting continues for the two
 edges while those stages drain. A STOP-only delay sweep measured two extra
 decrements on both timers of both physical CIAs (320 trials). One-shot
-underflow stops counting directly. START+LOAD, including a stopped one-shot
-timer's high-byte auto-start, holds counting for three E-clock edges.
+underflow stops counting directly. A high-byte write to a one-shot reloads
+the counter and sets START even if the timer is already running, as specified
+in section 1.5.7 of the 8520 datasheet. START+LOAD and a stopped one-shot's
+high-byte auto-start hold counting for three E-clock edges.
 FORCE LOAD with START still set applies the same three-edge hold to an
 already-running timer; it does not require a stopped-to-running transition.
 A One ROM sweep on the physical A500 measured this on both timers of both
@@ -1186,6 +1311,8 @@ reconstruct the stages from their running flag and startup delay; legacy
 USS imports restore a steady running or stopped timer.
 
 The clock-source and one-shot qualifiers also pass through two PHI2 stages.
+The model decodes a high-byte write with the programmed one-shot bit. The
+delayed qualifiers govern counting and stopping on underflow.
 Changing a running timer B from PHI2 to timer-A underflows retains two final
 PHI2 decrements; changing back delays the first PHI2 decrement by two edges.
 Clearing one-shot together with START does not cancel a one-shot underflow
@@ -1214,12 +1341,21 @@ Timer-A PB6 and serial output behaviour on both CIAs. Pulse mode idles low
 and drives high for the underflow pulse, including when DDRB selects input.
 START initializes the toggle latch high. Adjacent zero-latch underflows
 merge into one asserted pulse and therefore produce only one toggle edge;
-a gap rearms the next edge. High-byte one-shot auto-start also initializes
-the toggle latch. Automatic high-byte start can carry from the old stopped
-counter before the new count's underflow. A500 kind133 crosses old count 0/1/3/15
-with new latch 0/1/3/15 on both CIAs: an old zero produces two carries, while
-an old non-zero produces one. Explicit LOAD and stopped controls remain separate.
+a gap rearms the next edge. High-byte auto-start of a stopped one-shot also
+initializes the toggle latch. Automatic high-byte start can carry from the
+old stopped counter before the new count's underflow. A500 kind133 crosses
+old count 0/1/3/15 with new latch 0/1/3/15 on both CIAs. An old zero produces
+two carries, while an old non-zero produces one. Explicit LOAD and stopped
+controls remain separate.
 The earlier new-zero-only rule confused counter history with latch value.
+
+For an already-running one-shot, the model uses the same three-edge reload
+hold and preserves the PB toggle level. An underflow already due on the
+transfer edge still fires on that edge, and the new one-shot keeps running.
+A second high-byte write during the hold replaces the loaded value and
+retains the scheduled carry and countdown to the end of the hold. The exact
+reload and overlapping-write phases for a running timer have yet to be
+measured on physical hardware.
 
 Serial output advances one bit per two Timer-A underflows and asserts SP
 after sixteen underflows for a clean byte. Serial input still shifts eight

@@ -32,6 +32,9 @@
     <loc>http://pre.render/host-disks</loc>
   </url>
   <url>
+    <loc>http://pre.render/host-cd</loc>
+  </url>
+  <url>
     <loc>http://pre.render/mt32</loc>
   </url>
   <url>
