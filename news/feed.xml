@@ -8,6 +8,13 @@
   <atom:link href="https://copperline.dev/news/feed.xml" rel="self" type="application/rss+xml"/>
 
   <item>
+    <title>Copperline 1.4.0: host CD drives, a TV shader and faster builds</title>
+    <link>https://copperline.dev/news/copperline-1-4-0.html</link>
+    <guid>https://copperline.dev/news/copperline-1-4-0.html</guid>
+    <pubDate>Sat, 12 Dec 2026 12:50:36 +0000</pubDate>
+    <description>Copperline 1.4.0 is the fourth feature release of the 1.x series: original CD32, CDTV and CD-ROM discs from the host&apos;s CD or DVD drive, a CRT (TV) shader, drop zones to insert a disk and reset, host key remapping, profile-guided release builds and faster JIT wait loops, 31 kHz modes at the right shape, a Copperline boot screen and fixes for more than twenty demos and games.</description>
+  </item>
+  <item>
     <title>Copperline 1.3.0: a DeMoN II freezer, faster wait loops and lossless clips</title>
     <link>https://copperline.dev/news/copperline-1-3-0.html</link>
     <guid>https://copperline.dev/news/copperline-1-3-0.html</guid>

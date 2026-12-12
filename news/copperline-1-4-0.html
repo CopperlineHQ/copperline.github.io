@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copperline 1.4.0: host CD drives, a TV shader and faster builds - Copperline News</title>
+<meta name="description" content="Copperline 1.4.0 is the fourth feature release of the 1.x series: original CD32, CDTV and CD-ROM discs from the host's CD or DVD drive, a CRT (TV) shader, drop zones to insert a disk and reset, host key remapping, profile-guided release builds and faster JIT wait loops, 31 kHz modes at the right shape, a Copperline boot screen and fixes for more than twenty demos and games.">
+<meta name="theme-color" content="#0a0d16">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Copperline 1.4.0: host CD drives, a TV shader and faster builds">
+<meta property="og:description" content="Copperline 1.4.0 is the fourth feature release of the 1.x series: original CD32, CDTV and CD-ROM discs from the host's CD or DVD drive, a CRT (TV) shader, drop zones to insert a disk and reset, host key remapping, profile-guided release builds and faster JIT wait loops, 31 kHz modes at the right shape, a Copperline boot screen and fixes for more than twenty demos and games.">
+<meta property="og:url" content="https://copperline.dev/news/copperline-1-4-0.html">
+<meta property="og:image" content="https://copperline.dev/assets/news/1-4-0/og-aros-boot.jpg">
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Copperline News" href="https://copperline.dev/news/feed.xml">
+
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../style.css">
+<script src="../assets/nav.js" defer></script>
+<script data-goatcounter="https://linuxjedi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="nav__brand" href="../">
+    <img src="../assets/copperline-icon.png" alt="" width="34" height="34"><span>Copperline</span>
+  </a>
+  <nav class="nav__links" id="nav-menu" aria-label="Main navigation">
+    <a href="../#features">Features</a>
+    <a href="../#download">Download</a>
+    <a href="../try/">Try</a>
+    <a href="../docs/">Docs</a>
+    <a href="../news/">News</a>
+    <a class="nav__extra" href="../#community">Community</a>
+    <a class="nav__extra" href="../projects/">Projects</a>
+    <a class="nav__extra" href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
+    <a class="nav__extra" href="https://discord.gg/HDTjt3tYAC">Discord</a>
+    <a class="nav__extra" href="https://www.patreon.com/cw/Copperline">Patreon</a>
+  </nav>
+  <div class="nav__social">
+    <a class="nav__icon" href="https://github.com/CopperlineHQ/Copperline" target="_blank" rel="noopener" aria-label="Copperline on GitHub" title="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" hidden>Light mode</button>
+    <button class="nav__toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="nav__burger" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="section"><article class="post">
+<a class="post__back" href="./">&lt; all news</a>
+<span class="post__date">12 December 2026 &middot; release</span>
+<h1>Copperline 1.4.0: host CD drives, a TV shader and faster builds</h1>
+<p>Copperline 1.4.0 is the fourth feature release of the 1.x series. A disc in one of your computer's CD or DVD drives can now be the disc in the emulated CD32, CDTV or CD-ROM drive, a CRT (TV) shader shows the picture the way an Amiga looked on a living-room television, dropping a file on the window offers to insert it or to insert it and reset the machine, and host keys can be remapped to other Amiga keys. The release packages are built with profile-guided optimisation and need noticeably less host CPU, the JIT compiles and skips wait loops, and 31 kHz screen modes such as DblNTSC fill the display at the right shape. The bundled boot ROM now comes from Copperline's own AROS fork, and more than twenty demos and games that misbehaved in 1.3.0 now run as they do on the hardware.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/aros-boot-cycle-apng.png"><img src="../assets/news/1-4-0/aros-boot-cycle-apng.png" width="716" height="540" alt="Animated: Copperline's new boot screen on an emulated Amiga 500, the chrome Copperline logo above a drive, with a floppy disk and a CD taking turns sliding into it, and the line Copperline ROM 46.12, based on AROS" loading="lazy"></a>
+<figcaption>A stock A500 with no Kickstart and no disk now boots Copperline's own AROS ROM, which shows a floppy disk and a CD taking turns sliding into a drive. <a href="../assets/news/1-4-0/aros-boot-before-after.png">1.3.0's screen for comparison</a>.</figcaption>
+</figure>
+<h2>Play discs from a real CD or DVD drive</h2>
+<p>Original CD32, CDTV and Amiga CD-ROM discs play straight from the host's drive, with no image copied first. Name the drive the way the host does, <code>D:</code> on Windows, <code>/dev/sr0</code> on Linux or <code>/dev/disk4</code> on macOS, anywhere a CD image goes: <code>[cd] image</code>, a CD slot on <code>[scsi]</code>, <code>[ide]</code> or <code>[lide]</code>, <code>--insert-cd-after</code>, or a positional argument. <code>--list-cd-drives</code> lists the drives, the launcher's CD page has a <strong>Host CD drive</strong> row, and the main menu's new <strong>CD Drive</strong> category puts a drive's disc in during a session. No administrator rights are needed on Windows. Thanks to strongkm for the request. See <a href="../docs/host-cd/">host CD and DVD drives</a>.</p>
+<h2>CRT (TV) shader</h2>
+<p>A fourth shader preset, <strong>CRT (TV)</strong> (<code>[display] shader = "tv"</code>), shows the Amiga as it looked on a television through its RF or composite output: detail softens slightly and colour bleeds past its edges, scanlines show in dark areas and swell shut in bright ones, a slot mask breaks up the phosphors, and bright areas glow. It draws the same tube face as <strong>CRT (1084)</strong>, so both monitor bezels fit it. Pick it from <strong>Video Settings &rarr; CRT Shader</strong> or the launcher's <em>CRT shader</em> row. Custom WGSL shaders now get the picture's width in hi-res pixels in <code>params2.y</code>. Thanks to abrasion66 for the suggestion.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/crt-1084-vs-tv-detail.png"><img src="../assets/news/1-4-0/crt-1084-vs-tv-detail.png" width="1408" height="581" alt="The Aladdin title screen through two shaders side by side: CRT (1084), with crisp pixels and fine scanlines, and CRT (TV), softer, with a slot mask, colour bleeding past the edges and a glow around the gold lettering" loading="lazy"></a>
+<figcaption>The same picture through the CRT (1084) preset and the new CRT (TV) preset, at the window's own pixels.</figcaption>
+</figure>
+<h2>Drag and drop, disk names and keyboard remapping</h2>
+<p>Dragging a file over the window now splits it into two drop zones. <strong>Insert disk</strong> inserts it as before; <strong>Insert and reset</strong> puts a floppy image in DF0: (a CD image in the CD drive) and power-cycles the machine to boot from it. A floppy dropped on a drive's status-bar button goes straight into that drive, and the browser page gets the same two zones. Hovering over a drive's button, or moving keyboard or gamepad focus to it, shows which image it holds, and long names wrap instead of being cut off. Thanks to abrasion66 for both suggestions.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/ui-preview-drop-zones.png"><img src="../assets/news/1-4-0/ui-preview-drop-zones.png" width="716" height="581" alt="The emulator window split down the middle while a file is dragged over it, into an Insert disk zone and an Insert and reset zone, the one under the pointer lit" loading="lazy"></a>
+<figcaption>The two drop zones while a file is dragged over the window.</figcaption>
+</figure>
+<p>Copperline reads a host key's position, not the symbol the host keymap gives it, so system keymap tools never reached the Amiga. Host keys can now be remapped to other Amiga keys, or to none, in the new <strong>Amiga Keys</strong> tab of the Input Mapping panel or a <code>[keyboard]</code> table in <code>keymap.toml</code>: Caps Lock as Ctrl, or a home for Help and the keypad brackets on a PC keyboard. Scripted input names the Help, punctuation and keypad keys, and <code>--terminal</code> passes Insert, Home, End, Page Up and Down and the other PC-only keys on so a remap can use them. Warp's drop to real-time speed while you hold a key or a mouse button can now be switched off with <strong>Warp Settings &rarr; Yield to Input</strong>.</p>
+<h2>Faster</h2>
+<p>Over eight headless workloads, six on the cycle-exact core and two on the 68040 JIT, the 1.4.0 downloads ran 1.73x as fast as 1.2.0 on an Apple M5, 1.59x on an Intel Core i5 Mac and 1.61x on a Framework laptop running Linux (geometric mean; 1.3.0 measured 0.95x to 0.97x). The cycle-exact core alone is 1.35x to 1.43x as fast as in 1.2.0, and the JIT's wait-loop work makes Inside the Machine run 4.7x to 6x as fast.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/copperline-1.4.0-speed.png"><img src="../assets/news/1-4-0/copperline-1.4.0-speed.png" width="2400" height="1822" alt="Bar charts of Copperline 1.2.0, 1.3.0 and 1.4.0 speed on an Apple M5 MacBook Pro, an Intel Core i5 MacBook Pro and a Framework laptop on Linux, relative to 1.2.0 on each. Averaged over all eight workloads 1.4.0 is 1.73x, 1.59x and 1.61x; on the six cycle-exact workloads 1.21x to 1.67x; on the JIT, Inside the Machine 4.73x to 6.02x and Turrican 1.41x to 1.57x." loading="lazy"></a>
+<figcaption>Emulated seconds per wall-clock second relative to 1.2.0 on the same computer, best of three runs of each release download taken in turn. Every run boots from cold, headless with no audio; Linux runs were pinned to the performance cores.</figcaption>
+</figure>
+<ul>
+<li><strong>Profile-guided release builds.</strong> The Linux, macOS and Windows x64 packages are compiled with profile-guided optimisation (the Windows ARM64 build is a plain release build for now), trained on the bundled AROS ROM, Copperline's timing probes and a CPU benchmark. On eight runs of real titles they needed about a fifth less host CPU on Linux x86-64 and on an Intel Mac, and over a quarter less on Apple Silicon. The emulated machine is unchanged: a state saved by the optimised build matches one from a plain build. <code>tools/pgo-build.sh</code> makes the same build from source.</li>
+<li><strong>JIT wait loops.</strong> The JIT compiles loops that wait for a value in directly mapped memory and retires their repeated turns without running them. On an A1200 with a 68040 at 100 MHz, compiling the loops cut the host time for the first 32 seconds of Desire's Inside the Machine by 55-60%, and skipping their repeated turns cut a further 37%.</li>
+<li><strong>The precise core</strong> no longer runs the A2000, A3000 and A4000 expansion-bus decode on machines without a Buster, which made a 68040 A1200 up to 9% slower in 1.3.0 than in 1.2.0.</li>
+<li>Beam and Copper slot work per colour clock, attached sprite pairs, and RTG presentation and video recording, now off the emulation thread, all cost less.</li>
+</ul>
+<h2>Display</h2>
+<p>31 kHz screen modes (DblNTSC, DblPAL, Productivity and the like) are now integer-scaled properly, which shows most on HiDPI and 4K displays: every Amiga pixel is drawn as a whole number of display pixels across and down, so a DblNTSC screen draws each pixel as a 2x2 block on a 1080p display and as 3x4 on 4K instead of unevenly. They also show the area the mode marks visible instead of the whole scan from one sync pulse to the next, so a DblNTSC 640x400 screen such as AmigaVision's launcher fills the display at a sensible shape instead of a tall, narrow strip.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/dblpal-workbench-before-after.png"><img src="../assets/news/1-4-0/dblpal-workbench-before-after.png" width="1440" height="593" alt="Side by side: a 640-pixel Workbench 3.1 screen in DblPAL, as a tall, narrow picture with black bands above and below in Copperline 1.3.0, and filling most of the width in 1.4.0" loading="lazy"></a>
+<figcaption>A 640x256 Workbench screen in DblPAL:HighRes on an A1200. 1.3.0 showed the mode's horizontal blanking beside the picture; 1.4.0 shows the area the mode leaves unblanked. Integer scaling on HiDPI displays changes the window, not screenshots, so it does not show here.</figcaption>
+</figure>
+<p>With Smooth scaling and the TV pixel aspect, a picture drawn with its own scanline effect looks even instead of streaked. Each frame replays its own palette writes from the beam position where they landed instead of carrying colours forward from earlier frames, which ends the flicker in Planet Rocklobster's logo-and-cubes part. A video recording started on an RTG screen is recorded at the board's own resolution, one pixel of the file for each pixel of the board, contributed by LIV2.</p>
+<h2>Demos and games</h2>
+<p>Most of this release's fixes came from abrasion66, who worked through demo after demo and reported each scene that went wrong. Every fix models what the chip does, not the title, so other software that relies on the same behaviour benefits too.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/automa-lines-before-after.png"><img src="../assets/news/1-4-0/automa-lines-before-after.png" width="1440" height="596" alt="Side by side: Automa by Vega's wireframe cube trailing a fan of stray white lines in Copperline 1.3.0, and drawn cleanly in 1.4.0" loading="lazy"></a>
+<figcaption>Automa by Vega: a vertical-blank interrupt that rises while a 68000 waits for the blitter is taken right after the stalled instruction, not one instruction later.</figcaption>
+</figure>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/a600demo-scroller-before-after.png"><img src="../assets/news/1-4-0/a600demo-scroller-before-after.png" width="1440" height="596" alt="Side by side: a black screen in Copperline 1.3.0, and in 1.4.0 the Amiga 600 dealer demo's French scroller above rainbow copper bars and a Commodore logo" loading="lazy"></a>
+<figcaption>Commodore France's Amiga 600 dealer demo: the Copper judges a masked WAIT on line 255 reachable the way the comparator does.</figcaption>
+</figure>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/aladdin-title-before-after.png"><img src="../assets/news/1-4-0/aladdin-title-before-after.png" width="1440" height="596" alt="Side by side: a black screen in Copperline 1.3.0, and the AGA Aladdin options screen with its gold logo and purple palace in 1.4.0" loading="lazy"></a>
+<figcaption>Aladdin AGA: a wide bitplane fetch whose DDFSTOP comes before DDFSTRT runs on to the hardwired stop.</figcaption>
+</figure>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-4-0/anathema-lastpart-before-after.png"><img src="../assets/news/1-4-0/anathema-lastpart-before-after.png" width="1440" height="596" alt="Side by side: a Guru Meditation in Copperline 1.3.0, and Anathema's closing Bitbuster screen in 1.4.0" loading="lazy"></a>
+<figcaption>Anathema by Bitbuster Crew: a floppy head steps to its end stop at cylinder 83, and a track with no recording reads as noise.</figcaption>
+</figure>
+<p>Also fixed: 1824 Overture by ALARM on the default A500 (an ECS 8372A sends DMA above 512K to the trapdoor RAM), <a href="../assets/news/1-4-0/ass-circles-before-after.png">A.S.S. by Essence</a> (sprite comparators on the last line of the vertical blank), <a href="../assets/news/1-4-0/rocklobster-frames-before-after.png">Planet Rocklobster</a>, Turrican 2 AGA's scrolling, B2 by Lazy Bones (BLTADAT from A-channel DMA), Apocalypse by Gods (BLTCON during a line blit), Noodle Box by Y-Crew (sprite window clipping), Krypton Force's 6 Days, Prophets' Vector Demo (DF0:'s ready line after motor-off), A Bit of Rotation, Wings of Tomorrow's Mega-Demo-Disk 2 and the megademos of Dexion, It, Antitrax, Cryptoburners and Defjam with Red Sector Inc. (bitplane fetch timing, CIA timer reloads and POT counting). See <a href="../assets/news/1-4-0/overture1824-vectorballs-before-after.png">1824 Overture before and after</a>.</p>
+<h2>Other fixes</h2>
+<ul>
+<li>Run-ahead no longer switches itself off within a second; it now commits and speculates in whole fields. Thanks to comatron.</li>
+<li>Copperline opens its window on OpenGL backends without alternate texture view formats, such as the Windows OpenGL fallback. Thanks to fane39.</li>
+<li>On the Z3660, 15- and 16-bit drawing takes its colour from the bytes the board's firmware uses, and planar-to-direct blits combine pens as the firmware does. Thanks to codewiz.</li>
+<li>A <code>[cpu] jit</code> machine with no fast RAM boots at the first attempt, and the same way on every run.</li>
+<li>On Wayland, leaving fullscreen with <code>Alt+F</code> no longer saves fullscreen as the default.</li>
+<li>The WHDLoad support downloads fetch SKick 3.46 from copperline.dev and WHDLoad from <code>www.whdload.de</code>.</li>
+<li>The WebAssembly board host takes wasmtime 36.0.24 (nine advisories) and internet netplay takes curve25519-dalek 5.1.0 (RUSTSEC-2026-0620).</li>
+</ul>
+<h2>Before upgrading</h2>
+<ul>
+<li><strong>Every netplay peer needs 1.4.0.</strong></li>
+<li><strong>Recreate RetroArch save states after updating the core.</strong></li>
+<li><strong>Desktop save states from 1.3.0 still load</strong>, and a factory A500 state resumes with byte-identical frames, but 1.3.0 cannot read 1.4.0 states: the CIA chunks moved to version 3 and the floppy chunk to version 2. A 1.3.0 state resumes under 1.4.0's corrected hardware models, so it can play out differently from the load point on.</li>
+<li><strong>Emulated timing has moved</strong> for interrupts after a stalled access, the CIAs, POT counting, the blitter, the Copper, sprites, bitplane fetches, ECS second-bank DMA, AGA fetches and the floppy drive, so <code>--expect-screenshot</code> references and input scripts recorded with 1.3.0 may need to be made again.</li>
+<li><strong>No configuration key or command-line option is removed or renamed</strong>, and none changes its default. A configuration using <code>shader = "tv"</code> or <code>warp_input_yield = false</code> will not load in 1.3.0.</li>
+<li><strong>Homebrew installs <code>copperline</code>, <code>copperline-ctl</code> and <code>copperline-import-uae</code> only;</strong> the Video Flyer clip tools still come with a source build.</li>
+</ul>
+<p>Thanks to the patrons who pay for the hardware used to check the emulation, to abrasion66 for 28 of the reports and suggestions behind this release, to LIV2 for native-resolution RTG recording, to strongkm, codewiz, comatron and fane39 for their reports, and to everyone who reported problems on Discord.</p>
+<p><a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/tag/v1.4.0">Download Copperline 1.4.0</a> <a class="btn btn--ghost" href="../try/">Try in your browser</a></p>
+<p>Downloads cover macOS, Linux x86-64, Windows x64/ARM64 installers and ZIPs, and three RetroArch platforms. The Windows installers and ZIPs are not code-signed yet, because the SignPath Foundation certificate is still being issued, so SmartScreen may show <strong>Windows protected your PC</strong>: choose <strong>More info &rarr; Run anyway</strong>. See the <a href="../code-signing/">code signing policy</a>. Homebrew users can run <code>brew update</code> followed by <code>brew upgrade copperline</code>. The release includes a PDF manual and checksums. Read the <a href="https://github.com/CopperlineHQ/Copperline/releases/tag/v1.4.0">full release notes</a> or <a href="https://github.com/CopperlineHQ/Copperline/compare/v1.3.0...v1.4.0">changelog</a>.</p>
+
+</article></section>
+</main>
+
+
+<footer class="footer">
+  <div class="footer__inner">
+    <img src="../assets/copperline-icon.png" alt="" width="40" height="40" class="footer__icon">
+    <div class="footer__cols">
+      <p class="footer__lic">
+        Copperline is free software under the
+        <a href="https://github.com/CopperlineHQ/Copperline/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPL v3 or later</a>.
+      </p>
+      <p class="footer__colophon">
+        Hosted on GitHub Pages with self-hosted fonts and privacy-friendly analytics.
+      </p>
+    </div>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="../docs/">Docs</a>
+      <a href="../news/">News</a>
+      <a href="../news/feed.xml">RSS</a>
+      <a href="../projects/">Projects</a>
+      <a href="../#community">Community</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="https://discord.gg/HDTjt3tYAC">Discord</a>
+      <a href="https://www.patreon.com/cw/Copperline">Patreon</a>
+      <a href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
