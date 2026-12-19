@@ -83,8 +83,8 @@
   </section>
 
   <aside class="release-strip" aria-label="Latest release">
-    <p><strong>New in 1.4.0</strong> The fourth feature release for 1.x: original CD32 and CDTV discs from your own CD drive, a CRT (TV) shader, drop zones to insert a disk and reset, key remapping, faster profile-guided builds and fixes for more than twenty demos and games.</p>
-    <a href="news/copperline-1-4-0.html">Read the release notes</a>
+    <p><strong>New in 1.5.0</strong> The fifth feature release for 1.x: recent configurations in the launcher, shortcuts and paste that follow your keyboard layout, calmer menus, more free memory with the bundled AROS ROM, experimental Moonlight streaming and fixes for nine demos and Super Street Fighter II Turbo on the CD32.</p>
+    <a href="news/copperline-1-5-0.html">Read the release notes</a>
   </aside>
 
   <section id="download" class="section">
@@ -103,7 +103,7 @@
           <button class="tab" id="tab-windows" role="tab" aria-selected="false" aria-controls="panel-windows" data-os="windows" tabindex="-1">Windows</button>
         </div>
         <div class="tab-panel install-panel" id="panel-macos" role="tabpanel" aria-labelledby="tab-macos">
-          <a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.4.0/Copperline-1.4.0-macos-universal.dmg">Download for macOS</a>
+          <a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.5.0/Copperline-1.5.0-macos-universal.dmg">Download for macOS</a>
           <p>For Apple Silicon and Intel Macs with macOS 14.2 or newer. Open the DMG and copy <strong>Copperline.app</strong> to Applications.</p>
           <p class="install-note">The app is ad-hoc signed rather than notarized, so macOS may block the first launch. Allow it in <strong>System Settings &rarr; Privacy &amp; Security &rarr; Open Anyway</strong>.</p>
           <details class="install-more">
@@ -115,22 +115,22 @@ brew install copperline</code></pre>
           </details>
         </div>
         <div class="tab-panel install-panel" id="panel-linux" role="tabpanel" aria-labelledby="tab-linux" hidden>
-          <a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.4.0/Copperline-1.4.0-x86_64.AppImage">Download for Linux</a>
+          <a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.5.0/Copperline-1.5.0-x86_64.AppImage">Download for Linux</a>
           <p>AppImage for x86-64. Make it executable, then launch it:</p>
-          <pre><code>chmod +x Copperline-1.4.0-x86_64.AppImage
-./Copperline-1.4.0-x86_64.AppImage</code></pre>
+          <pre><code>chmod +x Copperline-1.5.0-x86_64.AppImage
+./Copperline-1.5.0-x86_64.AppImage</code></pre>
           <p class="install-note">A Vulkan driver is required. See the <a href="docs/getting-started/">Linux setup guide</a>.</p>
         </div>
         <div class="tab-panel install-panel" id="panel-windows" role="tabpanel" aria-labelledby="tab-windows" hidden>
           <div class="install-actions">
-            <a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.4.0/Copperline-1.4.0-win-x64-setup.exe">Download for Windows x64</a>
-            <a href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.4.0/Copperline-1.4.0-win-arm64-setup.exe">Windows ARM64</a>
+            <a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.5.0/Copperline-1.5.0-win-x64-setup.exe">Download for Windows x64</a>
+            <a href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.5.0/Copperline-1.5.0-win-arm64-setup.exe">Windows ARM64</a>
           </div>
           <p>Run the installer. It installs for your user account without administrator rights (or for all users, if you choose), adds a Start menu shortcut, and updates an earlier installation in place.</p>
           <p class="install-note">The installer is unsigned, so SmartScreen may show <strong>Windows protected your PC</strong>. Choose <strong>More info &rarr; Run anyway</strong>.</p>
           <details class="install-more">
             <summary>Portable ZIP</summary>
-            <p>Download the <a href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.4.0/Copperline-1.4.0-win-x64.zip">x64</a> or <a href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.4.0/Copperline-1.4.0-win-arm64.zip">ARM64</a> ZIP, extract the whole archive, then open <strong>copperline.exe</strong>. Keep the folders beside it: they hold the bundled ROMs and WHDLoad support files.</p>
+            <p>Download the <a href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.5.0/Copperline-1.5.0-win-x64.zip">x64</a> or <a href="https://github.com/CopperlineHQ/Copperline/releases/download/v1.5.0/Copperline-1.5.0-win-arm64.zip">ARM64</a> ZIP, extract the whole archive, then open <strong>copperline.exe</strong>. Keep the folders beside it: they hold the bundled ROMs and WHDLoad support files.</p>
           </details>
         </div>
       </div>
@@ -140,7 +140,7 @@ brew install copperline</code></pre>
         <li><h3>Load your software</h3><p>On the desktop, drag a disk image onto the window or insert one from the status bar. <a href="docs/whdload/">WHDLoad archives</a> can be launched directly.</p></li>
       </ol>
     </div>
-    <p class="upgrade-note"><strong>Upgrading?</strong> macOS 14.2 or newer is required, every netplay peer needs the same release, RetroArch save states need recreating after updating the core, and save states from 1.3.0 load in 1.4.0 but not the other way round. <a href="news/copperline-1-4-0.html">Read the upgrade notes</a>.</p>
+    <p class="upgrade-note"><strong>Upgrading?</strong> macOS 14.2 or newer is required, every netplay peer needs the same release, RetroArch save states need recreating after updating the core, and save states from 1.4.0 load in 1.5.0. <a href="news/copperline-1-5-0.html">Read the upgrade notes</a>.</p>
     <div class="download-links">
       <a href="https://github.com/CopperlineHQ/Copperline/releases/latest">All release downloads</a>
       <a href="docs/libretro/">Install the RetroArch core</a>
@@ -171,6 +171,7 @@ cargo build --release
       <article class="card"><h3>Play together online</h3><p>Rollback netplay for two players on desktops or in browsers, or up to four on desktops through the four-player adapter, with up to eight spectators. The host sends the machine setup, ROMs and supported media, so the other players need no local copies.</p><a href="docs/netplay/">Set up netplay</a></article>
       <article class="card"><h3>Run it in RetroArch</h3><p>A libretro core for A500, A1200 and CD32 software, with WHDLoad, playlists, save states, four local controller ports and RetroArch netplay.</p><a href="docs/libretro/">Install the core</a></article>
       <article class="card"><h3>Play in a terminal, even over SSH</h3><p>Run the Amiga inside kitty, Ghostty or WezTerm instead of a window, on macOS and Linux. No window server is involved, so it works the same on a remote machine over SSH.</p><a href="docs/terminal/">Use the terminal display</a></article>
+      <article class="card"><h3>Stream it to Moonlight</h3><p>An experimental container recipe runs Copperline on a Linux host with no monitor or desktop and streams picture, sound and controls to a Moonlight client.</p><a href="docs/moonlight/">Try the streaming recipe</a></article>
       <article class="card"><h3>Put a game in one web page</h3><p>Pack a floppy title, the browser emulator and the AROS ROM into one self-contained HTML file that runs from any static host or straight from disk, with keyboard, mouse, gamepad and touch controls.</p><a href="docs/publishing/#web-player-kit">Publish a web page</a></article>
       <article class="card"><h3>Step backwards through a bug</h3><p>Inspect registers and memory beside the Amiga display. Rewind execution to find the instruction that changed a value.</p><a href="#debugger">See the Debug workspace</a></article>
       <article class="card"><h3>See where each bus cycle goes</h3><p>The Frame Analyzer shows which part of the machine used the chip bus in each cycle of a frame.</p><a href="#analyzer">Explore frame analysis</a></article>
@@ -257,14 +258,14 @@ cargo build --release
 
   <hr class="copperline">
   <section id="status" class="section">
-    <div class="section__head"><span class="kicker">// compatibility &middot; 1.4.0</span><h2>Compatibility and limitations</h2><p>Games, demos and Workbench run on OCS, ECS and AGA machines, but not everything works yet. Compatibility depends on the software and the configuration, and accuracy improves with each release.</p></div>
+    <div class="section__head"><span class="kicker">// compatibility &middot; 1.5.0</span><h2>Compatibility and limitations</h2><p>Games, demos and Workbench run on OCS, ECS and AGA machines, but not everything works yet. Compatibility depends on the software and the configuration, and accuracy improves with each release.</p></div>
     <dl class="compatibility">
       <div><dt>ROMs and software</dt><dd>AROS is included, so you can start straight away. Some games and Workbench installations need an original Kickstart ROM. <a href="docs/getting-started/">ROM and setup guide</a>.</dd></div>
       <div><dt>Netplay</dt><dd>Two to four desktops, or two browsers, running the same Copperline build can play together, with up to eight spectators of the same kind. Players three and four need the four-player adapter. A desktop cannot connect to a browser, and mixing operating systems or browser engines has not been verified yet. <a href="docs/netplay/">Netplay requirements</a>.</dd></div>
       <div><dt>Experimental JIT</dt><dd>The optional JIT for 68020 and later CPUs changes CPU timing and is off by default. Leave it off when accurate instruction timing matters. <a href="docs/configuration/">CPU settings</a>.</dd></div>
       <div><dt>Physical floppy drives</dt><dd>Real drives work through a Greaseweazle controller and FluxBridge; other flux controllers are not supported. A save state cannot rewind a physical disk. <a href="docs/fluxbridge/">Supported hardware and limitations</a>.</dd></div>
       <div><dt>Disk formats</dt><dd>Double-density and high-density (1.76 MB) Amiga floppy images both load. High-density disks need an HD-aware <code>trackdisk.device</code>, which Kickstart 1.x lacks, and IPF images of high-density disks are refused. Sector-based PC/CrossDOS images are not supported. <a href="docs/configuration/">Supported image formats</a>.</dd></div>
-      <div><dt>Keyboard layouts</dt><dd>Host keys map to Amiga keys by physical position, not by the host's keyboard layout, and there is no layout setting yet.</dd></div>
+      <div><dt>Keyboard layouts</dt><dd>Host keys map to Amiga keys by physical position, so choose the matching keyboard in AmigaOS. Copperline's own shortcuts follow the host layout, and Paste as Keystrokes uses the layout selected in AmigaOS. Single keys can be <a href="docs/ui/#input-mapping">remapped</a>.</dd></div>
     </dl>
     <p class="section-note" id="hardware">CPU behaviour is checked against the SingleStepTests 68000 corpus and WinUAE's cputest sets, chipset behaviour against vAmigaTS and Copperline's own probe disks, and timing against measurements on real Amigas. The <a href="docs/">documentation</a> has the details.</p>
     <p class="section-note">Found a problem? <a href="https://github.com/CopperlineHQ/Copperline/issues">Check the existing issues or report it</a> with the version, the machine configuration and the steps to reproduce it. An input recording helps.</p>

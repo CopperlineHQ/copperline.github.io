@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copperline 1.5.0: recent configurations, your keyboard layout and a roomier boot ROM - Copperline News</title>
+<meta name="description" content="Copperline 1.5.0 is the fifth feature release of the 1.x series: recent configurations in the launcher, shortcuts and paste that follow your keyboard layout, calmer menus, a bundled AROS ROM that leaves programs more memory, experimental streaming to Moonlight, a profile-guided Windows ARM64 build and fixes for nine demos and Super Street Fighter II Turbo on the CD32.">
+<meta name="theme-color" content="#0a0d16">
+
+<meta property="og:type" content="article">
+<meta property="og:title" content="Copperline 1.5.0: recent configurations, your keyboard layout and a roomier boot ROM">
+<meta property="og:description" content="Copperline 1.5.0 is the fifth feature release of the 1.x series: recent configurations in the launcher, shortcuts and paste that follow your keyboard layout, calmer menus, a bundled AROS ROM that leaves programs more memory, experimental streaming to Moonlight, a profile-guided Windows ARM64 build and fixes for nine demos and Super Street Fighter II Turbo on the CD32.">
+<meta property="og:url" content="https://copperline.dev/news/copperline-1-5-0.html">
+<meta property="og:image" content="https://copperline.dev/assets/news/1-5-0/og-aros-boot.jpg">
+
+<link rel="icon" href="../favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="../favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="alternate" type="application/rss+xml" title="Copperline News" href="https://copperline.dev/news/feed.xml">
+
+<link rel="preload" href="../assets/fonts/ibm-plex-sans-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/ibm-plex-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../style.css">
+<script src="../assets/nav.js" defer></script>
+<script data-goatcounter="https://linuxjedi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<div class="scanlines" aria-hidden="true"></div>
+
+<header class="nav">
+  <a class="nav__brand" href="../">
+    <img src="../assets/copperline-icon.png" alt="" width="34" height="34"><span>Copperline</span>
+  </a>
+  <nav class="nav__links" id="nav-menu" aria-label="Main navigation">
+    <a href="../#features">Features</a>
+    <a href="../#download">Download</a>
+    <a href="../try/">Try</a>
+    <a href="../docs/">Docs</a>
+    <a href="../news/">News</a>
+    <a class="nav__extra" href="../#community">Community</a>
+    <a class="nav__extra" href="../projects/">Projects</a>
+    <a class="nav__extra" href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
+    <a class="nav__extra" href="https://discord.gg/HDTjt3tYAC">Discord</a>
+    <a class="nav__extra" href="https://www.patreon.com/cw/Copperline">Patreon</a>
+  </nav>
+  <div class="nav__social">
+    <a class="nav__icon" href="https://github.com/CopperlineHQ/Copperline" target="_blank" rel="noopener" aria-label="Copperline on GitHub" title="GitHub">
+      <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+    </a>
+    <button class="theme-toggle" type="button" aria-label="Switch to light mode" hidden>Light mode</button>
+    <button class="nav__toggle" type="button" aria-controls="nav-menu" aria-expanded="false" aria-label="Menu" title="Menu"><span class="nav__burger" aria-hidden="true"></span></button>
+  </div>
+</header>
+
+<main id="main">
+<section class="section"><article class="post">
+<a class="post__back" href="./">&lt; all news</a>
+<span class="post__date">19 December 2026 &middot; release</span>
+<h1>Copperline 1.5.0: recent configurations, your keyboard layout and a roomier boot ROM</h1>
+<p>Copperline 1.5.0 is the fifth feature release of the 1.x series. The launcher lists your recent configurations and can boot one with the floppy already in DF0, letter shortcuts, Input Mapping and Paste as Keystrokes follow your keyboard layout, and submenus no longer open over the menu you are pointing at. The bundled AROS ROM leaves programs 53 to 95 KB more memory and starts more disks that load to fixed addresses, an experimental recipe streams Copperline to Moonlight, and Windows on ARM gets a profile-guided build. Nine demos and Super Street Fighter II Turbo on the CD32 now run as they do on the hardware.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-5-0/aros-boot-cycle-apng.png"><img src="../assets/news/1-5-0/aros-boot-cycle-apng.png" width="716" height="540" alt="Animated: Copperline's new boot screen on an emulated Amiga 500, the chrome Copperline logo above a drive with a floppy disk and a CD taking turns sliding into it, over a city skyline at dusk and a neon grid" loading="lazy"></a>
+<figcaption>The bundled ROM's new boot screen, on a stock A500 with no Kickstart and no disk. <a href="../assets/news/1-5-0/aros-boot-before-after.png">1.4.0's screen for comparison</a>.</figcaption>
+</figure>
+<h2>Recent configurations and calmer menus</h2>
+<p><strong>Load...</strong> in the launcher lists up to six recent configurations. Tick <strong>Keep current DF0</strong> to boot another machine with the mounted floppy, its swap playlist and its write protection. See <a href="../docs/ui/#launcher-load">loading a configuration</a>.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-5-0/ui-preview-launcher-load-menu.png"><img src="../assets/news/1-5-0/ui-preview-launcher-load-menu.png" width="716" height="614" alt="The launcher's Load configuration dialog with three recent files, a Keep current DF0 tick box and a Browse button" loading="lazy"></a>
+<figcaption>Recent configurations, with the option to keep the disk in DF0.</figcaption>
+</figure>
+<p>A submenu that would cover its parent now waits for a click. Others open after half a second, and moving diagonally into an open submenu no longer closes it. Thanks to abrasion66 for both suggestions (<a href="https://github.com/CopperlineHQ/Copperline/issues/1138">#1138</a>, <a href="https://github.com/CopperlineHQ/Copperline/issues/1139">#1139</a>).</p>
+<h2>Your keyboard layout</h2>
+<p>Letter shortcuts follow the host layout, so Alt+Q quits on a French AZERTY keyboard. On Linux the Input Mapping panel shows keys as your keyboard labels them. <strong>Paste as Keystrokes</strong> and the Amiga Keys column use the default keyboard selected in AmigaOS, and the US layout when it is not available. Existing bindings are unchanged, and scripted typing stays on the US layout. Thanks to abrasion66 (<a href="https://github.com/CopperlineHQ/Copperline/issues/1159">#1159</a>).</p>
+<h2>The bundled boot ROM</h2>
+<p>The bundled ROM is now <a href="https://github.com/CopperlineHQ/AROS_ROM/commit/8a2d531c062aa985ba9d92c482a34836b8bd54fb">AROS_ROM 8a2d531c06</a>. Programs start with 92 to 95 KB more free memory on a 1 MB A500 and 53 KB more on a 2 MB A1200. Boot blocks find low Chip RAM free and start with the register values Kickstart gives them, so more disks that load to fixed addresses now boot. With nothing to boot, it now shows the Copperline logo over a city skyline at dusk, drawn in hires.</p>
+<h2>Streaming to Moonlight (experimental)</h2>
+<p>A container recipe for <a href="https://games-on-whales.github.io/wolf/stable/">Wolf</a> runs Copperline on a Linux host with no monitor or desktop and streams picture, sound and controls to a Moonlight client. A bootable PAL test program checks scrolling, stereo sync and input. The pieces have been tested separately, but not yet from end to end, so reports are welcome. Thanks to exocyt0sis for the suggestion (<a href="https://github.com/CopperlineHQ/Copperline/issues/1163">#1163</a>). See <a href="../docs/moonlight/">streaming to Moonlight</a>.</p>
+<h2>Demos and games</h2>
+<p>Every fix models what the chip does, not the title, so other software that relies on the same behaviour benefits too.</p>
+<figure class="shot" style="margin: 1.6rem 0">
+<a href="../assets/news/1-5-0/ssf2-fight-before-after.png"><img src="../assets/news/1-5-0/ssf2-fight-before-after.png" width="1440" height="596" alt="Side by side: a Super Street Fighter II Turbo fight scrambled into coloured stripes in Copperline 1.4.0, and Ryu and Cammy fighting on a clean castle stage in 1.5.0" loading="lazy"></a>
+<figcaption>Super Street Fighter II Turbo on the CD32, resumed from the same save state in both versions.</figcaption>
+</figure>
+<ul>
+<li><strong>Blitter:</strong> starting a blit keeps the previous blit's pending interrupt (Total Destruction by Crionics, <a href="https://github.com/CopperlineHQ/Copperline/issues/1142">#1142</a>), and writing the modulo of a channel the blit does not use no longer finishes it early (Third Dimension by Cryptoburners, <a href="https://github.com/CopperlineHQ/Copperline/issues/1140">#1140</a>).</li>
+<li><strong>Sprites</strong> start and stop on the right line when their position is rewritten before the first DMA slot (Tropical Sunset by The Silents, <a href="https://github.com/CopperlineHQ/Copperline/issues/1146">#1146</a>).</li>
+<li><strong>Bitplanes:</strong> lowering the plane count partway along a line takes effect at the next shifter load and keeps the words already fetched (Party Time by Prology, <a href="https://github.com/CopperlineHQ/Copperline/issues/1164">#1164</a>; Broken Dreams by Alarm, <a href="https://github.com/CopperlineHQ/Copperline/issues/1149">#1149</a>).</li>
+<li><strong>ECS:</strong> a bitplane fetch carried over from the previous line restarts only with the display window open and bitplane DMA on (Plastic Passion by Upfront, <a href="https://github.com/CopperlineHQ/Copperline/issues/1165">#1165</a>).</li>
+<li><strong>AGA:</strong> a wide fetch that runs past the end of a line restarts at the hardware's left limit on the next (Super Street Fighter II Turbo, <a href="https://github.com/CopperlineHQ/Copperline/issues/1169">#1169</a>). Thanks to warpdesign.</li>
+<li><strong>OCS and ECS:</strong> the CPU reads all ones from a write-only register on an idle bus (The Dawn of Magic by Magic, <a href="https://github.com/CopperlineHQ/Copperline/issues/1152">#1152</a>).</li>
+<li><strong>Floppy:</strong> the drive samples the head direction when the step pulse ends (Dual Crew's Megademo, <a href="https://github.com/CopperlineHQ/Copperline/issues/1125">#1125</a>).</li>
+<li><strong>Full overscan</strong> keeps the picture steady when a Copper list switches between a standard playfield and a wider scroller (Gambling House by Shadows, <a href="https://github.com/CopperlineHQ/Copperline/issues/1157">#1157</a>).</li>
+</ul>
+<h2>Other changes</h2>
+<ul>
+<li>With the JIT off, the 68030 uses its own instruction timings, and the 68040 and 68060 account for integer work overlapping the FPU. This comes with <a href="https://github.com/benletchford/m68k-rs/releases/tag/m68k-v0.19.0">m68k 0.19.0</a>.</li>
+<li>The Windows ARM64 packages are built with profile-guided optimisation, like the Windows x64, Linux and macOS ones (<a href="https://github.com/CopperlineHQ/Copperline/issues/1123">#1123</a>).</li>
+<li>On Wayland, Copperline's windows show its icon in the taskbar (<a href="https://github.com/CopperlineHQ/Copperline/issues/1126">#1126</a>).</li>
+<li>The WebAssembly board host takes wasmtime 36.0.25 (RUSTSEC-2026-0691 and RUSTSEC-2026-0693).</li>
+<li>From 1 December through 1 January, keep an eye on the status bar.</li>
+</ul>
+<h2>Before upgrading</h2>
+<ul>
+<li><strong>Every netplay peer needs 1.5.0.</strong></li>
+<li><strong>Recreate RetroArch save states after updating the core.</strong></li>
+<li><strong>Desktop save states work in both directions</strong> between 1.4.0 and 1.5.0. A state resumes under the corrected hardware models of the version that loads it, so it can play out differently from the load point on, and it keeps the boot ROM it was saved with.</li>
+<li><strong>Emulated timing has moved</strong> for blits, sprites, bitplane fetches, reads of write-only registers, floppy stepping and the 68020 and later CPUs with the JIT off, so <code>--expect-screenshot</code> references and input scripts recorded with 1.4.0 may need to be made again.</li>
+<li><strong>No configuration key or command-line option is removed, renamed or given a new default.</strong></li>
+</ul>
+<p>Thanks to the patrons who pay for the hardware used to check the emulation, to abrasion66 for 13 of the reports and suggestions behind this release, to warpdesign and exocyt0sis, and to everyone who reported problems on Discord.</p>
+<p><a class="btn btn--primary" href="https://github.com/CopperlineHQ/Copperline/releases/tag/v1.5.0">Download Copperline 1.5.0</a> <a class="btn btn--ghost" href="../try/">Try in your browser</a></p>
+<p>Downloads cover macOS, Linux x86-64, Windows x64/ARM64 installers and ZIPs, and three RetroArch platforms. The Windows installers and ZIPs are not code-signed yet, because the SignPath Foundation certificate is still being issued, so SmartScreen may show <strong>Windows protected your PC</strong>: choose <strong>More info &rarr; Run anyway</strong>. See the <a href="../code-signing/">code signing policy</a>. Homebrew users can run <code>brew update</code> followed by <code>brew upgrade copperline</code>. The release includes a PDF manual and checksums. Read the <a href="https://github.com/CopperlineHQ/Copperline/releases/tag/v1.5.0">full release notes</a> or <a href="https://github.com/CopperlineHQ/Copperline/compare/v1.4.0...v1.5.0">changelog</a>.</p>
+
+</article></section>
+</main>
+
+
+<footer class="footer">
+  <div class="footer__inner">
+    <img src="../assets/copperline-icon.png" alt="" width="40" height="40" class="footer__icon">
+    <div class="footer__cols">
+      <p class="footer__lic">
+        Copperline is free software under the
+        <a href="https://github.com/CopperlineHQ/Copperline/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPL v3 or later</a>.
+      </p>
+      <p class="footer__colophon">
+        Hosted on GitHub Pages with self-hosted fonts and privacy-friendly analytics.
+      </p>
+    </div>
+    <nav class="footer__links" aria-label="Footer navigation">
+      <a href="../docs/">Docs</a>
+      <a href="../news/">News</a>
+      <a href="../news/feed.xml">RSS</a>
+      <a href="../projects/">Projects</a>
+      <a href="../#community">Community</a>
+      <a href="../privacy/">Privacy</a>
+      <a href="https://discord.gg/HDTjt3tYAC">Discord</a>
+      <a href="https://www.patreon.com/cw/Copperline">Patreon</a>
+      <a href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+</body>
+</html>
