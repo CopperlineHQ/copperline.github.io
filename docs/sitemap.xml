@@ -59,6 +59,9 @@
     <loc>http://pre.render/terminal</loc>
   </url>
   <url>
+    <loc>http://pre.render/moonlight</loc>
+  </url>
+  <url>
     <loc>http://pre.render/browser</loc>
   </url>
   <url>

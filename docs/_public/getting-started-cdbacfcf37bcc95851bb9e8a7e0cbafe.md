@@ -172,14 +172,13 @@ are too slow for real-time emulation.
 
 ### Profile-guided builds
 
-The released Linux, macOS and Windows packages are built with
-profile-guided optimisation (PGO): the compiler arranges the emulator's hot
-paths from execution counts measured on a running copy instead of from
-static guesses. The emulated machine is identical; the host CPU cost is a
-fifth to a quarter lower (see
-[the measurements](../internals/jit-performance.md#profile-guided-release-builds)).
-To build the same way from source, on Linux or macOS, or under Git Bash on
-Windows:
+The Linux, macOS and Windows releases use profile-guided optimisation
+(PGO). The compiler arranges the emulator's hot paths using execution
+counts measured on a running copy. This reduced host CPU cost by about a
+fifth to a quarter in [Linux and macOS benchmarks](../internals/jit-performance.md#profile-guided-release-builds)
+without changing the emulated machine.
+
+Run these commands to build with PGO on Linux, macOS or Git Bash on Windows.
 
 ```sh
 rustup component add llvm-tools
@@ -404,6 +403,10 @@ Registration is per-user in `$XDG_DATA_HOME` (normally `~/.local/share`) and add
 menu and **Open with** entries without changing default applications. Repeat
 `install` after moving or renaming the AppImage. Adding metadata inside an
 AppImage alone does not install it into the host desktop's MIME database.
+
+On Wayland, the launcher, emulator, Video Toaster monitors and Flyer converter
+share the taskbar icon from `dev.copperline.Copperline.desktop`. If you create
+your own desktop entry, use that filename.
 
 ## Example configuration
 

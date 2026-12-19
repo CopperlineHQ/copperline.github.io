@@ -1385,13 +1385,14 @@ edge with no black bezel columns. The live window and PNG screenshots /
 `--dump-frames` present the same 716x540 glass. PAL and NTSC scans share
 that shape because both apertures fill the same glass: an NTSC scan's
 shorter crop (the 200-line standard window plus the same overscan margin)
-is scaled onto the same output rows. `"full"` shows everything, which is
-useful when debugging display alignment. `COPPERLINE_OVERSCAN=full|tv|smart`
-overrides this for a single run. In all modes the presentation geometry
-holds steady across the blank frames a screen change produces: a frame
-showing only border colour keeps the previous frame's aperture and
-centring instead of snapping to the full framebuffer, so the picture does
-not jump sideways at Kickstart screen changes.
+is scaled onto the same output rows. `"full"` centres a standard-width
+picture in the full raster. If any band of the picture extends into the
+horizontal overscan, the whole field keeps its original position. This
+keeps a wide scroller aligned with a narrower playfield above it.
+`COPPERLINE_OVERSCAN=full|tv|smart` overrides the setting for a single run.
+In all modes a frame showing only border colour keeps the previous frame's
+aperture and centring. This prevents sideways jumps during the blank
+frames between Kickstart screens.
 
 `"smart"` keeps the TV aperture and automatically adjusts its horizontal
 position after the hardware display envelope has remained stable for 25
@@ -2352,7 +2353,10 @@ F11 = "none"            # F11 (Help by default) types nothing
 ```
 
 Host keys are named as the [winit `KeyCode`](https://docs.rs/winit/0.30/winit/keyboard/enum.KeyCode.html)
-spells them (`CapsLock`, `ControlLeft`, `IntlBackslash`, `Numpad7`). The
+spells them (`CapsLock`, `ControlLeft`, `IntlBackslash`, `Numpad7`). These
+names follow US keyboard positions even when the [Input Mapping
+panel](ui.md#input-mapping) shows a local label. On French AZERTY, for
+example, the host **A** key is `KeyQ` and **Z** is `KeyW`. The
 Amiga key is any name or raw key code `--press-after` takes (see
 [Scripted input events](headless.md#scripted-input-events)), or `none`.
 Host keys with no entry keep their own place. Entries a build does not recognise are skipped
