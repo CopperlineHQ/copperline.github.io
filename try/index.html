@@ -764,6 +764,29 @@
     setPos(document.documentElement.dataset.sidebarPos || 'side', false);
   })();
 </script>
+<script>
+  // try.js reports its own load failures, but only once it runs. If the
+  // module never starts (a blocked or missing file, or a content blocker
+  // that breaks a call it makes), the status line would say "loading"
+  // forever, so report that here. try.js replaces the text as soon as it
+  // starts, which leaves later errors to it. Must come before the module.
+  (function () {
+    var status = document.getElementById('load-status');
+    var waiting = status.textContent;
+    window.addEventListener('error', function (e) {
+      if (status.textContent !== waiting) return;
+      var detail = e.message;
+      if (!detail) {
+        // A file that failed to load. Only the page's own module matters:
+        // a blocked analytics script is not a failure.
+        if (!e.target || e.target.type !== 'module') return;
+        detail = 'a script did not load';
+      }
+      status.textContent = 'failed to start the emulator: ' + detail +
+        ' - if you use a content blocker, turn it off for this site and reload';
+    }, true);
+  })();
+</script>
 <script type="module" src="./site.js"></script>
 <script>
   // Installability and offline: the service worker precaches the page, the
