@@ -17,7 +17,8 @@ export class WebCd {
     /**
      * Add a file of the image, `size` bytes long, and return the number
      * requests name it by. A cue sheet finds the files it lists by name,
-     * whatever directory or letter case it gives them in.
+     * whatever directory or letter case it gives them in; when two files
+     * share one, `name` needs the directories that tell them apart.
      * @param {string} name
      * @param {number} size
      * @returns {number}
@@ -75,6 +76,12 @@ export class WebCd {
 if (Symbol.dispose) WebCd.prototype[Symbol.dispose] = WebCd.prototype.free;
 
 export class WebEmu {
+    static __wrap(ptr) {
+        const obj = Object.create(WebEmu.prototype);
+        obj.__wbg_ptr = ptr;
+        WebEmuFinalization.register(obj, obj.__wbg_ptr, obj);
+        return obj;
+    }
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
         this.__wbg_ptr = 0;
@@ -534,6 +541,19 @@ export class WebEmu {
             throw takeFromExternrefTable0(ret[1]);
         }
         return ret[0] !== 0;
+    }
+    /**
+     * Put back what `whdload_saves` returned for the same game. Call
+     * before the first `run`: the guest reads the disk as it starts.
+     * @param {Uint8Array | number[]} saves
+     */
+    load_whdload_saves(saves) {
+        const ptr0 = passArray8ToWasm0(saves, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webemu_load_whdload_saves(this.__wbg_ptr, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
     }
     /**
      * The running machine's profile name ("A500", "A1200", ...), or
@@ -1481,8 +1501,216 @@ export class WebEmu {
         wasm.__wbindgen_free(ret[0], ret[1] * 4, 4);
         return v1;
     }
+    /**
+     * Whether `with_whdload` fitted a Kickstart of the game's images.
+     * @returns {boolean}
+     */
+    whdload_has_rom() {
+        const ret = wasm.webemu_whdload_has_rom(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    /**
+     * The [`WebWhdGame::id`] of the game in this machine, or undefined. It
+     * follows `load_state`, like `machine_model`.
+     * @returns {string | undefined}
+     */
+    whdload_id() {
+        const ret = wasm.webemu_whdload_id(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
+     * Everything the game has written to its disk, or undefined when there
+     * is no game in the machine. It holds only the changes, so a page can
+     * call this every few seconds; one that finds it the same twice running
+     * did not catch the guest in the middle of writing a file.
+     * @returns {Uint8Array | undefined}
+     */
+    whdload_saves() {
+        const ret = wasm.webemu_whdload_saves(this.__wbg_ptr);
+        if (ret[3]) {
+            throw takeFromExternrefTable0(ret[2]);
+        }
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
+     * Build a machine with `game` in it: `new WebEmu("A1200", ...)` with
+     * more memory and the game's disks. If the A1200's own Kickstart 3.1
+     * is among the game's images it is fitted, and `whdload_has_rom`
+     * says so; otherwise the page supplies a ROM with `load_rom`.
+     * @param {WebWhdGame} game
+     * @param {string | null} [video]
+     * @param {number | null} [floppy_drives]
+     * @returns {WebEmu}
+     */
+    static with_whdload(game, video, floppy_drives) {
+        _assertClass(game, WebWhdGame);
+        const val2 = +(isLikeNone(floppy_drives) ? 0 : floppy_drives);
+        var ptr0 = isLikeNone(video) ? 0 : passStringToWasm0(video, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        var len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webemu_with_whdload(game.__wbg_ptr, ptr0, len0, !isLikeNone(floppy_drives), val2);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return WebEmu.__wrap(ret[0]);
+    }
 }
 if (Symbol.dispose) WebEmu.prototype[Symbol.dispose] = WebEmu.prototype.free;
+
+/**
+ * An opened WHDLoad package.
+ */
+export class WebWhdGame {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        WebWhdGameFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_webwhdgame_free(ptr, 0);
+    }
+    /**
+     * Add a Kickstart image the game may load, or its machine boot from,
+     * decrypted with `key` (a `rom.key`) if need be. Images are told apart
+     * by content, so the name is only for the log. Returns false when the
+     * file has no Kickstart in it.
+     * @param {string} name
+     * @param {Uint8Array | number[]} rom
+     * @param {Uint8Array | number[] | null} [key]
+     * @returns {boolean}
+     */
+    add_kickstart(name, rom, key) {
+        let ptr0, len0, ptr1, len1, ptr2, len2;
+        try {
+            ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = passArray8ToWasm0(rom, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+            ptr2 = isLikeNone(key) ? 0 : passArray8ToWasm0(key, wasm.__wbindgen_malloc);
+            len2 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr2) { wasm.__wbindgen_free(ptr2, len2 * 1, 1); }
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.webwhdgame_add_kickstart(this.__wbg_ptr, ptr0, len0, ptr1, len1, ptr2, len2);
+        return ret !== 0;
+    }
+    /**
+     * What identifies the package, whatever its file is called: the key to
+     * keep its saves under.
+     * @returns {string}
+     */
+    id() {
+        let deferred1_0;
+        let deferred1_1;
+        try {
+            const ret = wasm.webwhdgame_id(this.__wbg_ptr);
+            deferred1_0 = ret[0];
+            deferred1_1 = ret[1];
+            return getStringFromWasm0(ret[0], ret[1]);
+        } finally {
+            wasm.__wbindgen_free(deferred1_0, deferred1_1, 1);
+        }
+    }
+    /**
+     * Whether a file is a Kickstart image, decrypted with `key` if need be.
+     * @param {Uint8Array | number[]} rom
+     * @param {Uint8Array | number[] | null} [key]
+     * @returns {boolean}
+     */
+    static is_kickstart(rom, key) {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(rom, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(key) ? 0 : passArray8ToWasm0(key, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        const ret = wasm.webwhdgame_is_kickstart(ptr0, len0, ptr1, len1);
+        return ret !== 0;
+    }
+    /**
+     * The images the game needs one of and has not been given, or undefined
+     * when it can start.
+     * @returns {string | undefined}
+     */
+    missing_kickstart() {
+        const ret = wasm.webwhdgame_missing_kickstart(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
+     * Open an `.lha` or `.zip` package. Throws when it is neither, is
+     * damaged, or has no `.slave` in it.
+     * @param {Uint8Array | number[]} _package
+     */
+    constructor(_package) {
+        const ptr0 = passArray8ToWasm0(_package, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webwhdgame_new(ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        this.__wbg_ptr = ret[0];
+        WebWhdGameFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * Supply `WHDLoad_usr.lha` and, for the relocation tables of the
+     * Kickstart images, `skick346.lha`.
+     * @param {Uint8Array | number[]} whdload
+     * @param {Uint8Array | number[] | null} [skick]
+     */
+    set_support(whdload, skick) {
+        let ptr0, len0, ptr1, len1;
+        try {
+            ptr0 = passArray8ToWasm0(whdload, wasm.__wbindgen_malloc);
+            len0 = WASM_VECTOR_LEN;
+            ptr1 = isLikeNone(skick) ? 0 : passArray8ToWasm0(skick, wasm.__wbindgen_malloc);
+            len1 = WASM_VECTOR_LEN;
+        } catch (e) {
+            if (ptr1) { wasm.__wbindgen_free(ptr1, len1 * 1, 1); }
+            if (ptr0) { wasm.__wbindgen_free(ptr0, len0 * 1, 1); }
+            throw e;
+        }
+        wasm.webwhdgame_set_support(this.__wbg_ptr, ptr0, len0, ptr1, len1);
+    }
+    /**
+     * The game's name as its slave gives it, if it does.
+     * @returns {string | undefined}
+     */
+    title() {
+        const ret = wasm.webwhdgame_title(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+}
+if (Symbol.dispose) WebWhdGame.prototype[Symbol.dispose] = WebWhdGame.prototype.free;
 
 export function start() {
     wasm.start();
@@ -1588,6 +1816,9 @@ const WebCdFinalization = (typeof FinalizationRegistry === 'undefined')
 const WebEmuFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_webemu_free(ptr, 1));
+const WebWhdGameFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_webwhdgame_free(ptr, 1));
 
 function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
