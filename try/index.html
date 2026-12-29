@@ -32,258 +32,139 @@
 <link rel="stylesheet" href="../style.css">
 <script src="../assets/nav.js" defer></script>
 <style>
-  /* The emulator should be fully on screen without scrolling: trim the
-     section's hero-sized padding, keep the header to two compact lines, and
-     derive the 4:3 shell's width from the viewport height. The section
-     sheds the site's column cap so a tall display (a Studio Display, a 4K
-     monitor) gets a monitor sized to it rather than to the article
-     measure. */
-  .section--try {
-    max-width: none;
-    padding-top: clamp(1.2rem, 2.5vh, 2rem);
-    padding-bottom: 2.5rem;
-  }
-  .try-head {
-    max-width: none;
-    margin-bottom: 1.1rem;
-    text-align: center;
-  }
-  .try-head .kicker { margin-bottom: 0.35rem; }
-  .try-head h1 {
-    font-size: clamp(1.35rem, 2.6vw, 1.9rem);
-    margin-bottom: 0;
-  }
-  .try-wrap {
-    /* Wide enough for the monitor's own 1600px cap plus the open sidebar
-       and its gap, so an ultrawide or 5K fullscreen still reaches a
-       full-size monitor with the sidebar showing. */
-    max-width: 1880px;
-    margin: 0 auto;
-  }
-  /* Monitor column plus a collapsible sidebar holding everything but the
-     handful of while-playing buttons. On wide viewports the sidebar is a
-     fixed-width column beside the monitor, or a full-width strip below it
-     when docked there (rules further down); under 900px it becomes a
-     slide-in drawer over the page. The head script stamps
-     html[data-sidebar] and html[data-sidebar-pos] before first paint. */
-  .try-layout {
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    gap: 1.1rem;
-    /* Two height-derived curves, and the wider one wins. The first is the
-       laptop fit this page has always had (capped at 920px, 275px
-       reserve), kept verbatim so the monitor never shrinks on the screens
-       the old two-row layout was tuned for. The second drops the cap for
-       tall viewports; its reserve was re-measured 2026-08-06 for the
-       single quick row with a booted machine (LED strip up): nav 59 +
-       section padding <=32 + header 101 + LED strip 31 + quick row 50 is
-       ~273px with the stat on the row, ~313px when a narrower row wraps
-       the two-line stat block onto its own line, and the padding clamp
-       sits below its 32px maximum wherever the wrap case can occur, so
-       310 covers both. It overtakes the first curve at ~1005px of
-       viewport height and lets a Studio Display or 4K screen fill with
-       monitor instead of margin. A variable so the bottom-docked panel
-       can match the monitor's width. */
-    --try-col: min(1600px,
-      max(420px,
-        min(920px, calc((100vh - 275px) * 4 / 3)),
-        calc((100vh - 310px) * 4 / 3)));
-  }
-  .try-main {
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: var(--try-col);
-  }
-  html[data-sidebar="closed"] .try-sidebar { display: none; }
-  .try-scrim { display: none; }
-  /* The monitor draws its own CRT look (the shader's scanlines and the
-     bezel), so the site's cosmetic scanline overlay (.scanlines in
-     style.css, a fixed layer at z-index 9999) must not run across the
-     drawn cabinet. On this page the overlay drops beneath the shell
-     instead: it still textures the page furniture, while the shell, the
-     sticky nav (100) and the narrow-viewport drawer and scrim (200, 190)
-     keep their usual order above it. The glue's fixed children of the
-     shell (the on-screen keyboard) ride up with the shell; its pinned
-     fullscreen fallback sets its own z-index inline. */
+  /* The picture comes first: everything else is one row of controls under it,
+     menus opened from that row, and a Settings panel that starts closed. */
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  /* The site's decorative scanlines stay off the emulator's own picture,
+     which has real ones. */
   .scanlines { z-index: 50; }
-  .try-shell {
-    position: relative;
-    z-index: 60;
-    background: #000;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    overflow: hidden;
+  body { overflow-x: hidden; }
+  main [hidden] { display: none !important; }
+
+  /* The picture is as large as the window allows: 185px is the site header,
+     the control row, the hint line and the gaps between them. */
+  .stage {
+    --panel: 0px;
+    --col: min(1600px, calc(100vw - 2rem - var(--panel)), calc((100dvh - 185px) * 4 / 3));
+    display: flex; justify-content: center;
+    padding: 0.9rem calc(1rem + var(--panel)) 0.8rem 1rem;
   }
-  .try-shell:fullscreen { border-radius: 0; border: none; }
+  .col { width: max(300px, var(--col)); }
+  .try-shell { position: relative; z-index: 60; background: #000; border-radius: var(--radius); overflow: hidden; }
+  .try-shell:fullscreen { border-radius: 0; }
   .try-shell:fullscreen #screen { height: 100%; object-fit: contain; }
-  #screen {
-    display: block;
-    width: 100%;
-    aspect-ratio: 4 / 3;
-    image-rendering: pixelated;
-    background: #000;
-  }
+  #screen { display: block; width: 100%; aspect-ratio: 4 / 3; image-rendering: pixelated; background: #000; }
+
+  /* ---- start screen ---- */
   .try-overlay {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 1.1rem;
-    background: rgba(8, 11, 19, 0.78);
-    text-align: center;
-    padding: 1rem;
-    --ink-mute: #b9c1d4;
+    position: absolute; inset: 0; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.9rem;
+    padding: 1rem; text-align: center; background: rgba(8,11,19,0.6); color: #d3d9e6;
   }
-  .try-status {
-    color: var(--ink-mute);
-    font-family: "IBM Plex Mono", ui-monospace, monospace;
-    font-size: 0.88rem;
+  .start { display: flex; flex-direction: column; align-items: center; gap: 0.7rem; max-width: 100%; }
+  .start .btn { max-width: 100%; }
+  .start .btn:disabled { opacity: 0.5; cursor: default; }
+  .start .btn--big { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .start .btn--ghost { color: #eef1f8; border-color: #4a5573; background: rgba(8,11,19,0.55); padding: 0.6rem 1.1rem; font-size: 0.95rem; }
+  .start__credit { font-size: 0.9rem; max-width: 38ch; line-height: 1.4; }
+  .start__credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .start__or { display: flex; gap: 0.6rem; margin-top: 1.1rem; flex-wrap: wrap; justify-content: center; }
+  .start__drop { font-size: 0.85rem; color: #a9b2c7; }
+  @media (pointer: coarse) { .start__drop { display: none; } }
+  .try-status { font-size: 0.85rem; color: #a9b2c7; min-height: 1.3em; max-width: 60ch; }
+  .quiet .try-status { visibility: hidden; }
+  .try-bug { color: #f7b878; font-size: 0.9rem; }
+
+  /* ---- control row ---- */
+  .deck { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 0.6rem; min-height: 48px; }
+  .deck__drives, .deck__acts { display: flex; align-items: center; gap: 0.45rem; min-width: 0; }
+  .deck__acts { gap: 0.15rem; flex: none; }
+  .activity { display: inline-flex; align-items: center; gap: 0.45rem; padding-right: 0.3rem; font: 600 0.82rem var(--font-mono); color: var(--ink-mute); }
+  .activity i { width: 9px; height: 9px; border-radius: 50%; background: #48260a; }
+  .activity.on i { background: #ec8e1c; box-shadow: 0 0 8px #ec8e1c; }
+  .activity b { font-weight: 600; min-width: 3ch; }
+  /* A drive: the slit a disk goes in, or the label of the disk that is in. */
+  .slot {
+    position: relative; display: flex; align-items: center; gap: 0.6rem;
+    height: 44px; min-width: 0; width: clamp(130px, 17vw, 210px); padding: 0 0.8rem;
+    border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+    color: var(--ink-soft); font: 500 0.9rem var(--font-body); text-align: left; cursor: pointer;
   }
-  .try-bug {
-    font-family: "IBM Plex Mono", ui-monospace, monospace;
-    font-size: 0.85rem;
+  .slot::after {
+    content: ""; position: absolute; left: 0.8rem; right: 0.8rem; bottom: 6px;
+    height: 3px; border-radius: 2px; background: var(--bg); box-shadow: inset 0 1px 0 rgba(0,0,0,0.6);
   }
-  /* Front-panel strip: try.js fills #ledbar with the PWR/FDD LEDs, track
-     counter and disk names at first boot; until then it stays collapsed. */
-  .try-ledbar {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.9rem;
-    row-gap: 0.35rem;
-    margin-top: 0.7rem;
-    font: 600 0.8rem "IBM Plex Mono", ui-monospace, monospace;
-    color: var(--ink-soft);
+  .slot.full::after { display: none; }
+  .slot__id { font-weight: 600; color: var(--ink); }
+  .slot__label { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; padding-bottom: 1px; }
+  .slot.full .slot__label {
+    background: #e9edf5; color: #14203a; border-left: 5px solid var(--copper); border-radius: 3px;
+    padding: 0.22rem 0.5rem; font-size: 0.85rem;
   }
-  .try-ledbar:empty { display: none; }
-  .try-controls {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.55rem;
-    margin-top: 0.8rem;
+  .act {
+    display: inline-grid; place-items: center; min-width: 44px; height: 44px;
+    border: 1px solid transparent; border-radius: 8px; background: none; color: var(--ink-soft); cursor: pointer;
   }
-  .try-controls .btn {
-    cursor: pointer;
-    font-size: 0.92rem;
-    padding: 0.55rem 1rem;
-    justify-content: center;
-    white-space: nowrap;
+  .act--text { font: 600 0.92rem var(--font-display); padding: 0 0.75rem; }
+  .act svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .act:hover:not(:disabled) { background: var(--surface); }
+  .slot:hover:not(:disabled), .act:hover:not(:disabled) { border-color: var(--line-hover); color: var(--ink); }
+  .act:disabled, .slot:disabled { opacity: 0.45; cursor: default; }
+  .act[aria-expanded="true"], .act[aria-pressed="true"] { color: var(--copper-hi); background: var(--surface); border-color: var(--line); }
+  :is(.act, .slot, .item, .seg button, .link):focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
+  .hint { display: flex; justify-content: space-between; gap: 1rem; min-height: 1.4em; margin: 0.35rem 0 0; font-size: 0.85rem; color: var(--ink-mute); }
+  .link { flex: none; padding: 0; border: 0; background: none; color: var(--blue); font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+  #stat { display: none; white-space: pre-line; font: 400 0.8rem var(--font-mono); color: var(--ink-mute); margin-top: 0.4rem; }
+  .show-stat #stat { display: block; }
+  .touchpad { display: none; }
+
+  /* ---- menus ---- */
+  .menu {
+    position: fixed; z-index: 90; width: 264px; padding: 0.4rem; overflow-y: auto;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); box-shadow: var(--shadow-menu);
   }
-  .try-controls .btn:disabled {
-    opacity: 0.4;
-    cursor: default;
+  .menu hr { border: 0; border-top: 1px solid var(--line); margin: 0.35rem 0.4rem; }
+  .item {
+    display: flex; align-items: center; gap: 0.6rem; width: 100%; min-height: 38px; padding: 0.4rem 0.7rem;
+    border: 0; border-radius: 6px; background: none; color: var(--ink); font: 500 0.93rem var(--font-body); text-align: left; cursor: pointer;
   }
-  .try-controls .btn:disabled:hover {
-    transform: none;
-    border-color: var(--line);
-    background: rgba(255, 255, 255, 0.02);
-  }
-  /* try.js hides controls this build or device cannot serve (the monitor
-     select without WebGL2, the keyboard buttons without key_raw, device
-     keys off touch screens). .btn and .try-check set display, which would
-     out-rank the hidden attribute's user-agent rule, so honour it here. */
-  .try-controls .btn[hidden] { display: none; }
-  .try-sidebar .btn[hidden] { display: none; }
-  .try-check:has(> select[hidden]) { display: none; }
-  /* Checkbox hooks whose feature the bundle lacks (deinterlace, phosphor
-     on an old wasm) get their input hidden by the glue; drop the whole
-     labelled row with it. */
-  .try-check:has(> input[type="checkbox"][hidden]) { display: none; }
-  .try-check {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    color: var(--ink-mute);
-    font-size: 0.88rem;
-    cursor: pointer;
-    white-space: nowrap;
-    user-select: none;
-  }
-  .try-check input { accent-color: var(--copper); cursor: pointer; }
-  .try-check select {
-    padding: 0.2rem 0.45rem;
-    border-radius: 6px;
-    cursor: pointer;
-    border: 1px solid var(--line);
-    background: var(--surface);
-    color: var(--ink);
-    font: inherit;
-  }
-  #stat {
-    margin-left: auto;
-    align-self: center;
-    color: var(--ink-mute);
-    font-family: "IBM Plex Mono", ui-monospace, monospace;
-    font-size: 0.82rem;
-    /* try.js splits the stat into two lines (rates, then the host-cost
-       breakdown) so it fits beside the buttons on a 13" laptop; honour
-       the newline instead of forcing one long nowrap run off the screen. */
-    white-space: pre-line;
-    text-align: right;
-  }
-  .try-sidebar {
-    flex: 0 0 252px;
-    width: 252px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    padding: 0.9rem;
-    position: sticky;
-    top: 70px;
-    max-height: calc(100vh - 84px);
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-  /* Panel header: title, the dock arrow that swaps the panel between the
-     side column and a strip below the monitor, and the close X. */
-  .try-side-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 0.7rem;
-  }
-  .try-side-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 0.95rem;
-    letter-spacing: 0.03em;
-  }
-  .try-side-actions { display: flex; gap: 0.4rem; }
-  .try-side-close, .try-side-dock {
-    background: none;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    color: var(--ink-soft);
-    font-size: 1.1rem;
-    line-height: 1;
-    padding: 0.25rem 0.6rem;
-    cursor: pointer;
-  }
-  .try-side-close:hover, .try-side-dock:hover { color: var(--copper-hi); border-color: var(--copper); }
-  .try-side-section {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-  }
-  .try-side-section + .try-side-section {
-    margin-top: 0.95rem;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--line);
-  }
-  .try-side-section h3 {
-    margin: 0 0 0.15rem;
-    font: 600 0.72rem "IBM Plex Mono", ui-monospace, monospace;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--ink-mute);
-  }
-  /* Netplay is supplied by the WASM publish; keep its site presentation
-     here so the next emulator update preserves it. */
+  .item:hover:not(:disabled) { background: rgba(84,166,255,0.12); }
+  .item:disabled, .item:has(input:disabled) { color: var(--ink-mute); opacity: 0.6; cursor: default; }
+  .item input, .vol input, .try-check input { accent-color: var(--copper); }
+  .menu__h { font-weight: 600; font-size: 0.93rem; padding: 0.4rem 0.7rem 0.3rem; }
+  .menu__note { font-size: 0.82rem; color: var(--ink-mute); padding: 0.45rem 0.7rem; line-height: 1.4; }
+  .seg { display: flex; margin: 0 0.7rem; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; }
+  .seg button { flex: 1; border: 0; background: none; color: var(--ink-soft); font: 500 0.86rem var(--font-body); padding: 0.45rem 0.2rem; cursor: pointer; white-space: nowrap; }
+  .seg button[aria-pressed="true"] { background: var(--copper); color: #1a0e06; font-weight: 600; }
+  html[data-theme="light"] .seg button[aria-pressed="true"] { color: #fff; }
+  .vol { display: flex; align-items: center; gap: 0.7rem; padding: 0.5rem 0.7rem; font-weight: 500; font-size: 0.93rem; }
+  .vol input { flex: 1; min-width: 0; }
+  /* The glue draws this list for a dark page, whatever the site's theme. */
+  #menu-allsaves { width: min(560px, calc(100vw - 1.2rem)); padding: 0; background: #0d1220; }
+  #menu-allsaves #savedstates-panel { margin: 0 !important; border: 0 !important; max-height: 60dvh; overflow-y: auto; }
+
+  /* ---- settings ---- */
+  .panel { position: fixed; right: 0; top: 58px; bottom: 0; width: 320px; padding: 1rem 1.2rem; overflow-y: auto; z-index: 80; background: var(--bg-2); border-left: 1px solid var(--line); }
+  html[data-sidebar="closed"] .panel { display: none; }
+  .panel__head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem; }
+  .panel h2 { font: 700 1.1rem var(--font-display); }
+  .panel h3 { font: 600 0.95rem var(--font-body); margin: 1rem 0 0.4rem; }
+  .try-check { display: flex; align-items: center; gap: 0.6rem; min-height: 38px; font-size: 0.93rem; color: var(--ink-soft); }
+  .try-check:has(> select) { justify-content: space-between; }
+  .try-check select { width: 158px; padding: 0.35rem 0.5rem; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; font-size: 0.9rem; }
+  .try-check:has(> [hidden]) { display: none; }
+  .pair { display: grid; grid-template-columns: 1.5fr 1fr; gap: 0.5rem; margin-top: 0.5rem; }
+  .panel .btn { font-size: 0.9rem; padding: 0.5rem 0.6rem; justify-content: center; }
+  .panel > details { margin-top: 1rem; padding-top: 0.7rem; border-top: 1px solid var(--line); }
+  .panel summary { font-weight: 600; font-size: 0.95rem; cursor: pointer; color: var(--ink); padding: 0.3rem 0; }
+  .panel__links { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; margin-top: 1.2rem; font-size: 0.93rem; }
+  .panel__note { margin-top: 1rem; font-size: 0.85rem; line-height: 1.5; color: var(--ink-mute); }
+  .try-side-build { margin-top: 1rem; font: 400 0.78rem var(--font-mono); color: var(--ink-mute); overflow-wrap: anywhere; }
+  .try-side-build:empty { display: none; }
+
+  /* The netplay panel is built by netplay.js. */
   #sidebar #netplay-panel { display: block; min-width: 0; font-size: 0.88rem; scroll-margin-top: 80px; }
-  #sidebar #netplay-panel summary { color: var(--copper-hi); scroll-margin-top: 80px; }
+  #sidebar #netplay-panel summary { scroll-margin-top: 80px; }
   #sidebar #netplay-panel input,
   #sidebar #netplay-panel textarea,
   #sidebar #netplay-panel select { min-width: 0; max-width: 100%; }
@@ -293,181 +174,55 @@
   #sidebar #netplay-panel textarea { font-size: 0.8rem; }
   #sidebar #netplay-panel .btn { font-size: 0.88rem; padding: 0.5rem 0.6rem; }
   #sidebar #netplay-panel :focus-visible { outline: 2px solid var(--copper); outline-offset: 2px; }
-  .try-side-row { display: flex; gap: 0.45rem; }
-  .try-side-row .btn { flex: 1 1 0; min-width: 0; }
-  .try-sidebar .btn {
-    cursor: pointer;
-    justify-content: center;
-    font-size: 0.88rem;
-    padding: 0.5rem 0.6rem;
-    white-space: nowrap;
+  @media (min-width: 1000px) { html[data-sidebar="open"] .stage { --panel: 320px; } }
+
+  /* A phone on its side: let the picture have the height, and scroll to the
+     controls. */
+  @media (min-width: 761px) and (max-height: 500px) {
+    .stage { --col: min(calc(100vw - 2rem - var(--panel)), calc((100dvh - 1.5rem) * 4 / 3)); }
   }
-  .try-sidebar .btn:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-  .try-sidebar .btn:disabled:hover {
-    transform: none;
-    border-color: var(--line);
-    background: rgba(255, 255, 255, 0.02);
-  }
-  .try-sidebar .try-check { display: flex; width: 100%; }
-  .try-sidebar .try-check > select {
-    margin-left: auto;
-    max-width: 60%;
-  }
-  .try-sidebar .try-check > input[type="range"] {
-    margin-left: auto;
-    flex: 1 1 auto;
-    min-width: 0;
-    max-width: 150px;
-    accent-color: var(--copper);
-  }
-  .try-side-build {
-    margin: 0.95rem 0 0;
-    padding-top: 0.85rem;
-    border-top: 1px solid var(--line);
-    font: 500 0.72rem "IBM Plex Mono", ui-monospace, monospace;
-    letter-spacing: 0.04em;
-    color: var(--ink-mute);
-    overflow-wrap: anywhere;
-  }
-  .try-side-build:empty { display: none; }
-  .try-side-build a { color: inherit; text-decoration: underline; }
-  .try-side-build a:hover { color: var(--copper-hi); }
-  .try-note {
-    /* The monitor may grow well past the article measure; the prose
-       below it should not. */
-    max-width: 920px;
-    margin: 1.2rem auto 0;
-    color: var(--ink-mute);
-    font-size: 0.92rem;
-  }
-  .try-help { max-width: 920px; margin: 2rem auto 0; color: var(--ink-soft); }
-  .try-help p { margin: 1rem 0; }
-  .try-help details { padding: 0.6rem 0; border-block-start: 1px solid var(--line); }
-  .try-help summary { padding-block: 0.4rem; color: var(--blue); font-weight: 500; cursor: pointer; }
-  .try-help ol { padding-left: 1.5rem; }
-  .try-help li { margin-bottom: 0.7rem; }
-  /* These panels are built by the published glue with inline colours. */
-  #savedstates-panel, #savedstates-panel button, #savedstates-panel input {
-    background: var(--surface) !important;
-    color: var(--ink-soft) !important;
-    border-color: var(--line) !important;
-  }
-  #savedstates-panel span, #ledbar > span:last-child { color: var(--ink-mute) !important; }
-  /* Narrow viewports: the sidebar leaves the flex row and becomes a
-     fixed drawer sliding in from the right, with a scrim behind it. It
-     stays display:block while "closed" so the transform can animate. */
-  @media (max-width: 900px) {
-    html[data-sidebar="closed"] .try-sidebar { display: block; }
-    .try-sidebar {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 200;
-      width: min(320px, 86vw);
-      max-height: none;
-      border: none;
-      border-left: 1px solid var(--line);
-      border-radius: 0;
-      background: var(--bg-2);
-      padding-bottom: calc(0.9rem + env(safe-area-inset-bottom));
-      transform: translateX(102%);
-      transition: transform 0.22s ease;
+
+  /* A phone held upright: the picture across the top, the controls within
+     reach of the thumbs, and the room between them for the touch joystick. */
+  @media (max-width: 760px) {
+    .stage { padding: 0; display: block; }
+    .col { width: 100%; display: flex; flex-direction: column; min-height: calc(100dvh - 59px - var(--cl-kbd-h, 0px)); }
+    .try-shell { border-radius: 0; flex: none; }
+    .try-overlay { gap: 0.2rem; padding: 0.5rem; }
+    .start { gap: 0.45rem; }
+    .start__or { margin-top: 0.4rem; gap: 0.4rem; }
+    .start__credit { font-size: 0.8rem; }
+    .start .btn--big { padding: 0.7rem 1.5rem; }
+    .start .btn--ghost { padding: 0.5rem 0.8rem; font-size: 0.86rem; }
+    .hint { margin: 0; padding: 0.6rem 0.9rem 0; }
+    .hint__help { display: none; }
+    #stat { margin: 0.4rem 0.9rem 0; }
+    .touchpad { display: block; flex: 1; min-height: 0; }
+    .deck {
+      position: sticky; bottom: var(--cl-kbd-h, 0px); z-index: 70; margin-top: 0;
+      flex-direction: column; align-items: stretch; gap: 0.5rem;
+      padding: 0.7rem 0.8rem calc(0.6rem + env(safe-area-inset-bottom));
+      background: var(--bg-2); border-top: 1px solid var(--line);
     }
-    html[data-sidebar="open"] .try-sidebar { transform: none; }
-    .try-scrim {
-      display: block;
-      position: fixed;
-      inset: 0;
-      z-index: 190;
-      background: rgba(4, 6, 10, 0.55);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.22s ease;
+    .slot { flex: 1; width: auto; height: 48px; }
+    .deck__acts { justify-content: space-between; }
+    .act--text { padding: 0 0.5rem; }
+    .menu, #menu-allsaves {
+      left: 0.6rem !important; right: 0.6rem; width: auto;
+      top: auto !important; bottom: calc(0.6rem + env(safe-area-inset-bottom)) !important; max-height: 70dvh !important;
     }
-    html[data-sidebar="open"] .try-scrim { opacity: 1; pointer-events: auto; }
-    /* The drawer has one shape; the side/bottom dock choice is a
-       wide-viewport affair. */
-    .try-side-dock { display: none; }
+    .item { min-height: 48px; font-size: 1rem; }
+    .panel { top: auto; left: 0; width: 100%; max-height: 56dvh; border-left: 0; border-top: 1px solid var(--line); border-radius: 14px 14px 0 0; }
   }
-  /* Bottom dock: the panel's arrow button drops the controls below the
-     monitor as a strip of section columns matching its width. Scoped to
-     the exact complement of the drawer breakpoint so these higher-
-     specificity rules can never leak into the drawer. */
-  @media not all and (max-width: 900px) {
-    html[data-sidebar-pos="bottom"] .try-layout {
-      flex-direction: column;
-      align-items: center;
-    }
-    html[data-sidebar-pos="bottom"] .try-main { width: 100%; }
-    html[data-sidebar-pos="bottom"] .try-sidebar {
-      position: static;
-      flex: 0 0 auto;
-      width: 100%;
-      max-width: var(--try-col);
-      max-height: none;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.95rem 1.5rem;
-      align-items: start;
-    }
-    /* Gated on open so the closed panel's display:none still wins. */
-    html[data-sidebar="open"][data-sidebar-pos="bottom"] .try-sidebar { display: grid; }
-    html[data-sidebar-pos="bottom"] .try-side-head,
-    html[data-sidebar-pos="bottom"] .try-side-build { grid-column: 1 / -1; }
-    html[data-sidebar-pos="bottom"] .try-side-head { margin-bottom: 0; }
-    /* The grid gap spaces the sections; drop the column layout's
-       stacked separators. */
-    html[data-sidebar-pos="bottom"] .try-side-section + .try-side-section {
-      margin-top: 0;
-      padding-top: 0;
-      border-top: none;
-    }
-    html[data-sidebar-pos="bottom"] .try-side-build { margin-top: 0; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .try-sidebar, .try-scrim { transition: none; }
-  }
-  /* Phones: the free-wrapping button row turns ragged and can overflow, so
-     switch to an even two-column grid (an odd last button spans the row).
-     The buttons are ordered so the grid pairs related actions. */
-  @media (max-width: 700px) {
-    .try-controls {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.5rem;
-    }
-    .try-controls .btn {
-      font-size: 0.9rem;
-      padding: 0.6rem 0.5rem;
-    }
-    #stat { margin-left: 0; width: 100%; grid-column: 1 / -1; text-align: left; }
+  @media (max-width: 760px) and (max-height: 500px) and (orientation: landscape) {
+    .col { min-height: 0; }
+    .try-shell { width: min(100%, calc((100dvh - 1rem) * 4 / 3)); margin-inline: auto; }
+    .deck { position: static; margin-top: 0.6rem; }
   }
 </style>
 <script>
-  // Stamped before first paint so the sidebar never flashes: wide viewports
-  // open it unless a previous visit closed it; the phone drawer starts
-  // closed. The panel's side/bottom dock choice is stamped the same way.
-  // ?sidebar=0 or =1 and ?sidebarpos=side or =bottom override the initial
-  // state, so a shared bootable link can present a clean monitor. The
-  // wiring script at the bottom of the page toggles both.
-  (function () {
-    var params = new URLSearchParams(window.location.search);
-    var open = !window.matchMedia('(max-width: 900px)').matches;
-    if (open) {
-      try { open = localStorage.getItem('copperline-try-sidebar') !== '0'; } catch (e) {}
-    }
-    var q = params.get('sidebar');
-    if (q === '0' || q === '1') open = q === '1';
-    document.documentElement.dataset.sidebar = open ? 'open' : 'closed';
-    var pos = 'side';
-    try { if (localStorage.getItem('copperline-try-sidebar-pos') === 'bottom') pos = 'bottom'; } catch (e) {}
-    var qpos = params.get('sidebarpos');
-    if (qpos === 'side' || qpos === 'bottom') pos = qpos;
-    document.documentElement.dataset.sidebarPos = pos;
-  })();
+  // Before first paint, so Settings never flashes open. deck.js takes over.
+  document.documentElement.dataset.sidebar = 'closed';
 </script>
 <script data-goatcounter="https://linuxjedi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
@@ -502,267 +257,182 @@
 </header>
 
 <main id="main">
-  <section class="section section--try">
-    <div class="section__head try-head">
-      <span class="kicker">// webassembly build</span>
-      <h1>Try Copperline in your browser</h1>
-    </div>
-
-    <div class="try-wrap">
-      <div class="try-layout">
-        <div class="try-main">
-          <div class="try-shell" id="shell">
-            <canvas id="screen" width="716" height="570"></canvas>
-            <div class="try-overlay" id="overlay">
-              <button class="btn btn--primary btn--big" id="boot" disabled>Boot AROS</button>
-              <p class="try-status" id="load-status">loading emulator&hellip;</p>
-              <a class="try-bug" id="bug-report-err" hidden
-                 href="https://github.com/CopperlineHQ/Copperline/issues/new?template=bug_report.yml"
-                 target="_blank" rel="noopener">Report this on GitHub</a>
-            </div>
+<h1 class="sr">Copperline in your browser</h1>
+<!-- try.js finds every control here by its id, and builds any it misses. Keep
+     them all in the page: the ones it builds go into #extra-controls. -->
+<div class="stage">
+  <div class="col">
+    <div class="try-shell" id="shell">
+      <canvas id="screen" width="716" height="570"></canvas>
+      <div class="try-overlay" id="overlay">
+        <div class="start" id="start-box">
+          <button class="btn btn--primary btn--big" id="start" disabled>Play Galaforce</button>
+          <p class="start__credit" id="start-credit">Kevin Edwards' 1986 BBC Micro shooter, <a href="https://github.com/LinuxJedi/Galaforce1Amiga" target="_blank" rel="noopener">ported to the Amiga</a></p>
+          <div class="start__or">
+            <button class="btn btn--ghost" id="start-open">Open a disk&hellip;</button>
+            <button class="btn btn--ghost" id="start-bare" disabled>Start without a disk</button>
           </div>
-
-          <div id="ledbar" class="try-ledbar"></div>
-
-          <!-- The while-playing quick row; everything else lives in the
-               sidebar. try.js finds every control by id, so hosting them
-               there changes nothing for the glue. -->
-          <div class="try-controls">
-            <button class="btn btn--ghost" id="pause">Pause</button>
-            <label class="btn btn--ghost">Insert DF0&hellip;
-              <input id="df0" type="file" accept=".adf,.adz,.dms,.ipf,.gz,.zip,.scp" hidden></label>
-            <button class="btn btn--ghost" id="joy">Joystick: off</button>
-            <button class="btn btn--ghost" id="keyboard">Keyboard</button>
-            <!-- Ships hidden: only a touch screen wants its device keyboard
-                 raised, and try.js un-hides the button there. -->
-            <button class="btn btn--ghost" id="devkeyboard" hidden>Device keys</button>
-            <button class="btn btn--ghost" id="fullscreen">Fullscreen</button>
-            <button class="btn btn--ghost" id="netplay-open" type="button"
-                    aria-controls="sidebar netplay-panel" hidden>Netplay</button>
-            <button class="btn btn--ghost" id="sidebar-toggle"
-                    aria-controls="sidebar" aria-expanded="false">Controls</button>
-            <span id="stat"></span>
-          </div>
+          <p class="start__drop">You can also drop a disk, CD or Kickstart ROM on this page.</p>
         </div>
-
-        <aside class="try-sidebar" id="sidebar" aria-label="Emulator controls">
-          <div class="try-side-head">
-            <span class="try-side-title">Controls</span>
-            <span class="try-side-actions">
-              <!-- The wiring script keeps the arrow and label pointing
-                   where the panel would go, and hides neither: the drawer
-                   hides the dock button in CSS instead. -->
-              <button class="try-side-dock" id="sidebar-dock"
-                      aria-label="Move controls below the screen">&#8595;</button>
-              <button class="try-side-close" id="sidebar-close" aria-label="Close controls">&#215;</button>
-            </span>
-          </div>
-          <div class="try-side-section">
-            <h3>Storage</h3>
-            <button class="btn btn--ghost" id="df0url">DF0 from URL&hellip;</button>
-            <button class="btn btn--ghost" id="eject">Eject</button>
-            <label class="btn btn--ghost">Load Kickstart&hellip;
-              <input id="kick" type="file" accept=".rom,.bin" hidden></label>
-          </div>
-          <div class="try-side-section">
-            <h3>Save states</h3>
-            <div class="try-side-row">
-              <button class="btn btn--ghost" id="quicksave">Quick save</button>
-              <button class="btn btn--ghost" id="quickload">Quick load</button>
-            </div>
-            <div class="try-side-row">
-              <button class="btn btn--ghost" id="savestate">Save state</button>
-              <button class="btn btn--ghost" id="loadstate">Load state&hellip;</button>
-            </div>
-            <button class="btn btn--ghost" id="savedstates">Saved states&hellip;</button>
-          </div>
-          <div class="try-side-section">
-            <h3>Machine</h3>
-            <!-- The machine, video, view, screen and monitor selects are
-                 left empty on purpose: try.js fills their options from the
-                 wasm module once it is ready, so this page never has to
-                 track which machines, standards or modes the build offers. -->
-            <label class="try-check">Machine
-              <select id="machine"></select></label>
-            <label class="try-check">Video
-              <select id="video"></select></label>
-            <label class="try-check">Floppy speed
-              <select id="floppy-speed">
-                <option value="100">100%</option>
-                <option value="200">200%</option>
-                <option value="400">400%</option>
-                <option value="800">800%</option>
-                <option value="0">Turbo</option>
-              </select></label>
-            <label class="try-check"><input id="background-run" type="checkbox"> Run in background</label>
-            <button class="btn btn--ghost" id="reset">Reset</button>
-          </div>
-          <div class="try-side-section">
-            <h3>Display</h3>
-            <label class="try-check">View
-              <select id="overscan"></select></label>
-            <label class="try-check">Screen
-              <select id="tint"></select></label>
-            <label class="try-check">Monitor
-              <select id="monitor"></select></label>
-            <label class="try-check">Scaling
-              <select id="scaling" hidden></select></label>
-            <label class="try-check"><input id="autocrop" type="checkbox" hidden> Autocrop</label>
-            <label class="try-check"><input id="deinterlace" type="checkbox"> Deinterlace</label>
-            <label class="try-check"><input id="phosphor" type="checkbox"> Phosphor persistence</label>
-            <button class="btn btn--ghost" id="screenshot">Screenshot</button>
-          </div>
-          <div class="try-side-section">
-            <h3>Sound</h3>
-            <label class="try-check"><input id="floppy-sounds" type="checkbox" checked> Drive sounds</label>
-            <label class="try-check">Volume
-              <input id="vol" type="range" min="0" max="100" value="80"></label>
-          </div>
-          <!-- try.js fills this with the wasm bundle's tag and commit once
-               the module loads; until then :empty keeps it collapsed. -->
-          <p class="try-side-build" id="build-info"></p>
-        </aside>
-      </div>
-      <div class="try-scrim" id="sidebar-scrim" aria-hidden="true"></div>
-
-      <div class="try-help">
-        <p>Start with <strong>Boot AROS</strong>, or use <strong>Insert DF0</strong> to load a floppy image.
-          <strong>Controls</strong> has machine settings and an option to load your own Kickstart ROM.</p>
-        <p>Click the screen to capture the mouse; press <kbd>Esc</kbd> to release it.
-          <strong>Joystick</strong> enables keyboard or touch game controls, and <strong>Keyboard</strong> opens the on-screen Amiga keys.</p>
-        <details>
-          <summary>Play together with netplay</summary>
-          <p>Two browsers running the same Copperline build can play together, with up to eight more watching. The host sends
-            its ROMs, disks and settings. Until player 2 arrives, the host can keep playing and change disks; when they connect,
-            both pages start a fresh machine, which replaces the game that was running.</p>
-          <ol>
-            <li>Open <a href="#netplay-panel">Netplay</a>. For Lemmings or another two-mouse game, choose
-              <strong>Advanced &rarr; Controllers &rarr; Two mice</strong> before hosting.</li>
-            <li>Choose <strong>Host game</strong> and share the invitation privately. The other player opens it and chooses
-              <strong>Join game</strong>. Files transfer automatically; the guest needs no local copies.</li>
-            <li>To let others watch, share the separate <strong>Spectator invitation</strong> or its QR code, shown under
-              the player invitation. Up to eight spectators open it and choose <strong>Watch game</strong>. They can join
-              at any point, replay the game from its start to catch up, and never send input.</li>
-            <li>For another disk, the host chooses <strong>DF0</strong> or <strong>DF1</strong> in Netplay and uses
-              <strong>Swap disk</strong>. Both machines pause for the transfer, then resume together.</li>
-          </ol>
-          <p>The host controls port 1 and the guest controls port 2, so in most joystick games the guest is player 1.
-            Switch <strong>Joystick</strong> off to type on the shared Amiga keyboard.
-            Keep both pages open. Disconnecting ends the game and discards the session's disk writes; a spectator leaving
-            changes nothing for the players.</p>
-          <p>A player invitation expires after 15 minutes, but a game that has started carries on, and its spectator invitation
-            stays valid while the host is playing. Transfers are encrypted, and the guest's own saved ROM and settings are left
-            untouched. If a connection fails, use <strong>Copy diagnostics</strong> and include the result in a bug report.
-            <a href="../docs/netplay/">Netplay guide and connection options</a>.</p>
-        </details>
-        <details>
-          <summary>Save states and disk images</summary>
-          <p><strong>Quick save</strong> keeps a snapshot in this browser. <strong>Save state</strong> downloads a
-            <code>.clstate</code> file that the desktop build of the same release can open. <strong>Saved states</strong>
-            manages named snapshots.</p>
-          <p><strong>Save states from 0.19 and earlier cannot be loaded.</strong> Disk images and ordinary in-game saves are unaffected.</p>
-          <p>Floppy images can be ADF, ADZ, DMS, IPF or SCP, and may be gzip- or ZIP-compressed. Under Controls,
-            <strong>DF0 from URL</strong> loads an image from a server that allows cross-origin requests. <a href="../docs/browser/">Browser storage and media guide</a>.</p>
-        </details>
-        <details>
-          <summary>Machine, display and input settings</summary>
-          <p>The default machine is an A500 with 512 KiB of chip RAM, 512 KiB of slow RAM and AROS. Under
-            <strong>Controls &rarr; Machine</strong> you can switch to an A1200 and choose PAL or NTSC video.
-            <strong>Display</strong> has the CRT effects, scaling, overscan and monitor bezels.</p>
-          <p>In local play, <strong>Joystick</strong> in Keys mode puts a joystick in port 2: the arrow keys move, either
-            <kbd>Ctrl</kbd> or the right <kbd>Alt</kbd> fires, and the left <kbd>Alt</kbd> is the second button. CD32 mode adds
-            the pad's other buttons, and touch screens also get on-screen controls. Gamepads work without it, taking port 2
-            first and then port 1.</p>
-          <p>To leave fullscreen, hold <kbd>Esc</kbd> in Chrome and other Chromium-based browsers, press it in other browsers,
-            or use the on-screen <strong>Exit</strong> button.</p>
-          <p>The site's light and dark theme switch changes only the page around the emulator; the picture and monitor
-            settings stay as you set them.</p>
-        </details>
-        <p>Everything runs on your device. The included AROS ROM is under the <a href="aros/LICENSE">AROS Public License</a>;
-          no Commodore ROMs are included. <a href="https://github.com/CopperlineHQ/Copperline/issues/new?template=bug_report.yml">Report a bug</a>.</p>
+        <!-- try.js names this one after the ROM and enables it once one is
+             loaded; the buttons above press it. -->
+        <button id="boot" hidden disabled>Boot</button>
+        <p class="try-status" id="load-status" role="status">loading emulator&hellip;</p>
+        <a class="try-bug" id="bug-report-err" hidden
+           href="https://github.com/CopperlineHQ/Copperline/issues/new?template=bug_report.yml"
+           target="_blank" rel="noopener">Report this on GitHub</a>
       </div>
     </div>
-  </section>
+
+    <p class="hint">
+      <span id="hint-text">Click the picture to use the mouse, Esc to let go.</span>
+      <button class="link" id="hint-joy" hidden>Show joystick</button>
+      <a class="hint__help" href="../docs/browser/">Help</a>
+    </p>
+    <!-- Room for the touch joystick. try.js puts it here while this is tall
+         enough, and over the picture otherwise. -->
+    <div class="touchpad" id="touchpad"></div>
+
+    <div class="deck" role="group" aria-label="Emulator controls">
+      <div class="deck__drives">
+        <span class="activity" id="activity" title="Drive activity and track"><i></i><b id="track">---</b></span>
+        <button class="slot" id="slot-df0" data-menu="menu-df0" aria-expanded="false"><span class="slot__id">DF0</span><span class="slot__label">Insert disk</span></button>
+        <button class="slot" id="slot-df1" data-menu="menu-df1" aria-expanded="false"><span class="slot__id">DF1</span><span class="slot__label">Insert disk</span></button>
+        <button class="slot" id="slot-cd" data-menu="menu-cd" aria-expanded="false" hidden><span class="slot__id">CD</span><span class="slot__label">Insert CD</span></button>
+      </div>
+      <div class="deck__acts">
+        <button class="act" id="pause-key" aria-pressed="false" aria-label="Pause" title="Pause" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+        <button class="act act--text" id="warp" title="Run as fast as this computer can, without sound">Warp</button>
+        <button class="act act--text" data-menu="menu-input" aria-expanded="false">Input</button>
+        <button class="act act--text" id="saves" data-menu="menu-saves" aria-expanded="false">Saves</button>
+        <button class="act" data-menu="menu-sound" aria-expanded="false" aria-label="Sound" title="Sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10zM16.5 9a4.5 4.5 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></svg></button>
+        <button class="act" id="sidebar-toggle" aria-controls="sidebar" aria-expanded="false" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg></button>
+        <button class="act" id="fullscreen-key" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+    </div>
+    <span id="stat"></span>
+  </div>
+
+  <aside class="panel" id="sidebar" aria-label="Settings">
+    <div class="panel__head">
+      <h2>Settings</h2>
+      <button class="act" id="sidebar-close" aria-label="Close settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <!-- Most selects are empty on purpose: try.js fills them from the build,
+         so this page never has to track what it offers. -->
+    <div class="try-side-section">
+      <h3>Machine</h3>
+      <label class="try-check">Model <select id="machine"></select></label>
+      <label class="try-check">Video <select id="video"></select></label>
+      <label class="try-check">Floppy speed
+        <select id="floppy-speed">
+          <option value="100">100%</option>
+          <option value="200">200%</option>
+          <option value="400">400%</option>
+          <option value="800">800%</option>
+          <option value="0">Turbo</option>
+        </select></label>
+      <div class="pair">
+        <label class="btn btn--ghost">Kickstart ROM&hellip;<input id="kick" type="file" accept=".rom,.bin" hidden></label>
+        <button class="btn btn--ghost" id="reset">Reset</button>
+      </div>
+    </div>
+    <div class="try-side-section">
+      <h3>Picture</h3>
+      <label class="try-check">Monitor <select id="monitor"></select></label>
+      <label class="try-check">View <select id="overscan"></select></label>
+      <label class="try-check">Colour <select id="tint"></select></label>
+      <label class="try-check">Scaling <select id="scaling" hidden></select></label>
+    </div>
+    <details id="more">
+      <summary>More settings</summary>
+      <label class="try-check"><input id="autocrop" type="checkbox" hidden> Crop to the picture</label>
+      <label class="try-check"><input id="deinterlace" type="checkbox"> Deinterlace</label>
+      <label class="try-check"><input id="phosphor" type="checkbox"> Phosphor persistence</label>
+      <label class="try-check"><input id="background-run" type="checkbox"> Run in background</label>
+      <label class="try-check"><input id="warp-yield" type="checkbox"> Warp yields to input</label>
+      <label class="try-check">Warp limit <select id="warp-speed"></select></label>
+      <label class="try-check"><input id="show-stat" type="checkbox"> Show performance figures</label>
+      <div id="extra-controls"></div>
+    </details>
+    <p class="panel__links">
+      <a href="../docs/browser/">Help</a>
+      <a id="bug-report" href="https://github.com/CopperlineHQ/Copperline/issues/new?template=bug_report.yml" target="_blank" rel="noopener">Report a bug</a>
+      <a href="../privacy/">Privacy</a>
+    </p>
+    <p class="panel__note">Everything runs on your device. The included AROS ROM is under the
+      <a href="aros/LICENSE">AROS Public License</a>; no Commodore ROMs are included.</p>
+    <p class="try-side-build" id="build-info"></p>
+  </aside>
+</div>
+
+<div class="menu" id="menu-df0" hidden>
+  <label class="item">Open disk image&hellip;<input id="df0" type="file" accept=".adf,.adz,.dms,.ipf,.gz,.zip,.scp" hidden></label>
+  <button class="item" id="df0url">Open from a link&hellip;</button>
+  <button class="item" id="blank-df0">Blank disk</button>
+  <hr>
+  <button class="item" id="download-df0" disabled>Download this disk</button>
+  <button class="item" id="eject">Eject</button>
+  <hr>
+  <label class="item"><input type="checkbox" id="writable-floppies"> Open disks writable</label>
+</div>
+<div class="menu" id="menu-df1" hidden>
+  <label class="item">Open disk image&hellip;<input id="df1" type="file" accept=".adf,.adz,.dms,.ipf,.gz,.zip,.scp" hidden></label>
+  <button class="item" id="blank-df1">Blank disk</button>
+  <hr>
+  <button class="item" id="download-df1" disabled>Download this disk</button>
+  <button class="item" id="eject1">Eject</button>
+</div>
+<div class="menu" id="menu-cd" hidden>
+  <label class="item">Open CD image&hellip;<input id="cd" type="file" multiple hidden></label>
+  <button class="item" id="ejectcd">Eject</button>
+  <p class="menu__note">Choose a .cue together with all its files, or a .chd, .nrg or .iso.</p>
+</div>
+<div class="menu" id="menu-input" hidden>
+  <p class="menu__h">Joystick</p>
+  <div class="seg" id="joymodes"><button data-mode="off">Off</button><button data-mode="keys">Keys</button><button data-mode="cd32">CD32 pad</button><button data-mode="touch" hidden>Touch</button></div>
+  <p class="menu__note">Keys: arrows move, Ctrl fires. A gamepad works without this.</p>
+  <hr>
+  <button class="item" id="keyboard">Keyboard</button>
+  <!-- try.js shows this on a touch screen, which has a keyboard to raise. -->
+  <button class="item" id="devkeyboard" hidden>Device keys</button>
+  <button id="joy" hidden>Joystick: off</button>
+</div>
+<div class="menu" id="menu-saves" hidden>
+  <button class="item" id="quicksave">Quick save</button>
+  <button class="item" id="quickload">Quick load</button>
+  <button class="item" id="savedstates">All saves&hellip;</button>
+  <hr>
+  <button class="item" id="savestate">Save to a file</button>
+  <button class="item" id="loadstate">Load from a file&hellip;</button>
+  <hr>
+  <button class="item" id="screenshot">Copy a screenshot</button>
+</div>
+<div class="menu" id="menu-allsaves" hidden></div>
+<div class="menu" id="menu-sound" hidden>
+  <label class="vol">Volume <input id="vol" type="range" min="0" max="100" value="80"></label>
+  <label class="item"><input id="floppy-sounds" type="checkbox" checked> Drive sounds</label>
+  <label class="item"><input id="mono-audio" type="checkbox"> Mono</label>
+</div>
+
+<!-- Pressed by the icons in the control row: try.js writes words on them.
+     The activity light and the drive buttons stand in for its status bar. -->
+<div hidden>
+  <button id="pause">Pause</button>
+  <button id="fullscreen">Fullscreen</button>
+  <button id="netplay-open"></button>
+  <div id="ledbar"></div>
+</div>
 </main>
 
-<footer class="footer">
-  <div class="footer__inner">
-    <img src="../assets/copperline-icon.png" alt="" width="40" height="40" class="footer__icon">
-    <div class="footer__cols">
-      <p class="footer__lic">
-        Copperline is free software under the
-        <a href="https://github.com/CopperlineHQ/Copperline/blob/main/LICENSE" target="_blank" rel="noopener">GNU GPL v3 or later</a>.
-      </p>
-      <p class="footer__colophon">
-        Hosted on GitHub Pages with self-hosted fonts and privacy-friendly analytics.
-      </p>
-    </div>
-    <nav class="footer__links" aria-label="Footer navigation">
-      <a href="../docs/">Docs</a>
-      <a href="../news/">News</a>
-      <a href="../news/feed.xml">RSS</a>
-      <a href="../projects/">Projects</a>
-      <a href="../#community">Community</a>
-      <a href="../privacy/">Privacy</a>
-      <a href="https://discord.gg/HDTjt3tYAC">Discord</a>
-      <a href="https://www.patreon.com/cw/Copperline">Patreon</a>
-      <a href="https://github.com/CopperlineHQ/Copperline">GitHub</a>
-    </nav>
-  </div>
-</footer>
-
 <script>
-  // Sidebar toggle wiring. Wide viewports remember the choice across
-  // visits (the X button included, now that it shows there too); the
-  // narrow-viewport drawer always starts closed and also closes from its
-  // X button or a tap on the scrim. Crossing the 900px breakpoint (a
-  // rotated tablet, a resized window) re-derives the state so the drawer
-  // never springs open on its own. The dock button swaps the panel
-  // between the side column and a strip below the monitor; that choice
-  // is remembered too, and the drawer simply ignores it.
-  (function () {
-    var KEY = 'copperline-try-sidebar';
-    var POSKEY = 'copperline-try-sidebar-pos';
-    var drawer = window.matchMedia('(max-width: 900px)');
-    var toggle = document.getElementById('sidebar-toggle');
-    var dock = document.getElementById('sidebar-dock');
-    function isOpen() { return document.documentElement.dataset.sidebar === 'open'; }
-    function setOpen(open, persist) {
-      document.documentElement.dataset.sidebar = open ? 'open' : 'closed';
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      if (persist && !drawer.matches) {
-        try { localStorage.setItem(KEY, open ? '1' : '0'); } catch (e) {}
-      }
+  // An upright phone has no width to spare for a monitor cabinet around the
+  // picture. A choice made in Settings still wins, then and later.
+  try {
+    if (matchMedia('(max-width: 760px)').matches && !localStorage.getItem('copperline-monitor')) {
+      localStorage.setItem('copperline-monitor', 'crt');
     }
-    function setPos(pos, persist) {
-      document.documentElement.dataset.sidebarPos = pos;
-      var bottom = pos === 'bottom';
-      dock.textContent = bottom ? '\u2192' : '\u2193';
-      var label = bottom ? 'Move controls beside the screen' : 'Move controls below the screen';
-      dock.setAttribute('aria-label', label);
-      dock.title = label;
-      if (persist) {
-        try { localStorage.setItem(POSKEY, pos); } catch (e) {}
-      }
-    }
-    toggle.addEventListener('click', function () { setOpen(!isOpen(), true); });
-    document.getElementById('sidebar-close').addEventListener('click', function () { setOpen(false, true); });
-    document.getElementById('sidebar-scrim').addEventListener('click', function () { setOpen(false, false); });
-    dock.addEventListener('click', function () {
-      setPos(document.documentElement.dataset.sidebarPos === 'bottom' ? 'side' : 'bottom', true);
-    });
-    drawer.addEventListener('change', function (e) {
-      var open = false;
-      if (!e.matches) {
-        open = true;
-        try { open = localStorage.getItem(KEY) !== '0'; } catch (err) {}
-      }
-      setOpen(open, false);
-    });
-    // Sync the button states with what the head script stamped.
-    setOpen(isOpen(), false);
-    setPos(document.documentElement.dataset.sidebarPos || 'side', false);
-  })();
+  } catch (e) {}
 </script>
 <script>
   // try.js reports its own load failures, but only once it runs. If the

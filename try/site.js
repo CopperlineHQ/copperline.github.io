@@ -1,6 +1,8 @@
 // Site controls wrap the published emulator glue, which is replaced by
-// Copperline's WASM workflow. Let it mount the supported panels first.
+// Copperline's WASM workflow. Let it mount the supported panels first, then
+// lay the page out around them.
 import './try.js';
+import './deck.js';
 
 const netplay = document.getElementById('netplay-panel');
 const netplayButton = document.getElementById('netplay-open');
