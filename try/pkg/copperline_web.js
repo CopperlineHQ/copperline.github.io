@@ -1,5 +1,79 @@
 /* @ts-self-types="./copperline_web.d.ts" */
 
+/**
+ * The files of one disc image, held by the page.
+ */
+export class WebCd {
+    __destroy_into_raw() {
+        const ptr = this.__wbg_ptr;
+        this.__wbg_ptr = 0;
+        WebCdFinalization.unregister(this);
+        return ptr;
+    }
+    free() {
+        const ptr = this.__destroy_into_raw();
+        wasm.__wbg_webcd_free(ptr, 0);
+    }
+    /**
+     * Add a file of the image, `size` bytes long, and return the number
+     * requests name it by. A cue sheet finds the files it lists by name,
+     * whatever directory or letter case it gives them in.
+     * @param {string} name
+     * @param {number} size
+     * @returns {number}
+     */
+    add_file(name, size) {
+        const val2 = +size;
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webcd_add_file(this.__wbg_ptr, ptr0, len0, val2);
+        return ret >>> 0;
+    }
+    /**
+     * Whether anything asked for has not been supplied yet.
+     * @returns {boolean}
+     */
+    is_waiting() {
+        const ret = wasm.webcd_is_waiting(this.__wbg_ptr);
+        return ret !== 0;
+    }
+    constructor() {
+        const ret = wasm.webcd_new();
+        this.__wbg_ptr = ret;
+        WebCdFinalization.register(this, this.__wbg_ptr, this);
+        return this;
+    }
+    /**
+     * Hand over the bytes of a request. They are kept in a cache of
+     * bounded size, whatever the size of the disc.
+     * @param {number} file
+     * @param {number} offset
+     * @param {Uint8Array | number[]} bytes
+     */
+    supply(file, offset, bytes) {
+        const val2 = +file;
+        const val3 = +offset;
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webcd_supply(this.__wbg_ptr, val2, val3, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
+     * The parts of the files wanted since the last call, as [file, offset,
+     * length] triples in one flat array. Each is asked for once.
+     * @returns {Float64Array}
+     */
+    take_requests() {
+        const ret = wasm.webcd_take_requests(this.__wbg_ptr);
+        var v1 = getArrayF64FromWasm0(ret[0], ret[1]).slice();
+        wasm.__wbindgen_free(ret[0], ret[1] * 8, 8);
+        return v1;
+    }
+}
+if (Symbol.dispose) WebCd.prototype[Symbol.dispose] = WebCd.prototype.free;
+
 export class WebEmu {
     __destroy_into_raw() {
         const ptr = this.__wbg_ptr;
@@ -50,12 +124,51 @@ export class WebEmu {
         return ret !== 0;
     }
     /**
+     * The CD32's 1 KiB of save memory (its EEPROM), or undefined on other
+     * machines. Games keep their saves here, and it lives only as long as
+     * this instance: a page that means to keep them stores it and gives it
+     * back through `load_cd32_nvram`.
+     * @returns {Uint8Array | undefined}
+     */
+    cd32_nvram() {
+        const ret = wasm.webemu_cd32_nvram(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getArrayU8FromWasm0(ret[0], ret[1]).slice();
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
      * CD activity LED, or undefined on machines without a CD drive.
      * @returns {boolean | undefined}
      */
     cd_led() {
         const ret = wasm.webemu_cd_led(this.__wbg_ptr);
         return ret === 0xFFFFFF ? undefined : ret !== 0;
+    }
+    /**
+     * File name of the disc in the CD drive, or undefined when it is empty
+     * or the machine has none.
+     * @returns {string | undefined}
+     */
+    cd_name() {
+        const ret = wasm.webemu_cd_name(this.__wbg_ptr);
+        let v1;
+        if (ret[0] !== 0) {
+            v1 = getStringFromWasm0(ret[0], ret[1]);
+            wasm.__wbindgen_free(ret[0], ret[1] * 1, 1);
+        }
+        return v1;
+    }
+    /**
+     * Whether the drive has every sector the next frame may reach. While
+     * false, `run` steps nothing.
+     * @returns {boolean}
+     */
+    cd_ready() {
+        const ret = wasm.webemu_cd_ready(this.__wbg_ptr);
+        return ret !== 0;
     }
     /**
      * Whether motion-adaptive LACE field merging is enabled.
@@ -89,6 +202,15 @@ export class WebEmu {
     drive_connected(drive) {
         const ret = wasm.webemu_drive_connected(this.__wbg_ptr, drive);
         return ret !== 0;
+    }
+    /**
+     * Take the disc out of the CD drive.
+     */
+    eject_cd() {
+        const ret = wasm.webemu_eject_cd(this.__wbg_ptr);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
     }
     /**
      * @param {number} drive
@@ -208,6 +330,30 @@ export class WebEmu {
         return ret === 0xFFFFFF ? undefined : ret !== 0;
     }
     /**
+     * Put the disc image `name` (one of the files added to `disc`: a cue
+     * sheet, ISO, NRG or CHD) in the CD drive. Returns false when parts of
+     * the files are needed first: serve `disc`'s requests and call again.
+     * Throws when it is not a disc image this build reads, or the machine
+     * has no CD drive.
+     *
+     * On a machine that has not run yet the disc is in the drive at power
+     * on; on a running one it goes in through the tray, with the
+     * media-change notification the guest expects.
+     * @param {WebCd} disc
+     * @param {string} name
+     * @returns {boolean}
+     */
+    insert_cd(disc, name) {
+        _assertClass(disc, WebCd);
+        const ptr0 = passStringToWasm0(name, wasm.__wbindgen_malloc, wasm.__wbindgen_realloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webemu_insert_cd(this.__wbg_ptr, disc.__wbg_ptr, ptr0, len0);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] !== 0;
+    }
+    /**
      * Insert a floppy image from bytes: every format the core reads
      * (ADF/ADZ, extended ADF, DMS, IPF, SCP, optionally gzip/zip-packed),
      * recognised by signature rather than by name. Always write-protected;
@@ -312,6 +458,19 @@ export class WebEmu {
         return ret;
     }
     /**
+     * Fill the CD32's save memory. Call before the first `run`: the guest
+     * may have read it already on a machine that has started.
+     * @param {Uint8Array | number[]} bytes
+     */
+    load_cd32_nvram(bytes) {
+        const ptr0 = passArray8ToWasm0(bytes, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webemu_load_cd32_nvram(this.__wbg_ptr, ptr0, len0);
+        if (ret[1]) {
+            throw takeFromExternrefTable0(ret[0]);
+        }
+    }
+    /**
      * Fit a Kickstart/AROS ROM (and optional extended ROM) from bytes and
      * cold-reset, as if the chips had been swapped and the machine power
      * cycled. 256 KiB Kickstart 1.x images are mirrored up automatically.
@@ -338,7 +497,8 @@ export class WebEmu {
     /**
      * Restore a state produced by `save_state` (or by a desktop build).
      * The machine rebuilds from the blob, so the fitted ROM and inserted
-     * disks come back with it. A blob that is not a readable state of this
+     * disks come back with it, but not a CD: a state saved with one in the
+     * drive needs `load_state_with_cd`. A blob that is not a readable state of this
      * build's format version throws and leaves the running machine
      * untouched, so a page can offer a load without risking the session.
      *
@@ -354,6 +514,26 @@ export class WebEmu {
         if (ret[1]) {
             throw takeFromExternrefTable0(ret[0]);
         }
+    }
+    /**
+     * `load_state` for a state saved with a CD in the drive. The state
+     * names the disc but does not hold it, so it resumes from `disc`,
+     * which must have the same image files. Returns false, leaving the
+     * machine as it was, when parts of them are needed first: serve
+     * `disc`'s requests and call again.
+     * @param {Uint8Array | number[]} blob
+     * @param {WebCd} disc
+     * @returns {boolean}
+     */
+    load_state_with_cd(blob, disc) {
+        _assertClass(disc, WebCd);
+        const ptr0 = passArray8ToWasm0(blob, wasm.__wbindgen_malloc);
+        const len0 = WASM_VECTOR_LEN;
+        const ret = wasm.webemu_load_state_with_cd(this.__wbg_ptr, ptr0, len0, disc.__wbg_ptr);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] !== 0;
     }
     /**
      * The running machine's profile name ("A500", "A1200", ...), or
@@ -393,9 +573,9 @@ export class WebEmu {
     /**
      * The machine profiles the page's machine select offers, in menu
      * order. A vetted subset of what the constructor accepts: every model
-     * here boots the bundled AROS ROM (or a plain Kickstart) with nothing
-     * but a floppy, so the page can offer it unconditionally. The page
-     * builds its select from this list, which is also its feature test --
+     * here boots software from the bundled AROS ROM with nothing but a
+     * floppy, or on the CD32 a disc (`insert_cd`), so the page can offer it
+     * unconditionally. The page builds its select from this list, which is also its feature test --
      * older bundles have no `models` and the select stays hidden.
      * @returns {string[]}
      */
@@ -584,7 +764,7 @@ export class WebEmu {
      * against the model-less constructor keep booting what they always did.
      * `models` lists the profiles the hosted page offers; any name the
      * desktop flag takes is accepted here, but the ones outside that list
-     * may need pieces a browser page cannot supply (CDTV/CD32 want an
+     * may need pieces a browser page cannot supply (the CDTV wants an
      * extended ROM and a CD). An unknown name throws.
      *
      * `video` picks the video standard ("PAL" or "NTSC", the desktop's
@@ -795,6 +975,36 @@ export class WebEmu {
      */
     run_hidden(now_ms, max_frames) {
         const ret = wasm.webemu_run_hidden(this.__wbg_ptr, now_ms, max_frames);
+        if (ret[2]) {
+            throw takeFromExternrefTable0(ret[1]);
+        }
+        return ret[0] >>> 0;
+    }
+    /**
+     * `run` under warp, the desktop's Warp Speed: chase the wall clock at
+     * `multiple` times real time, or flat out when `multiple` is 0, and
+     * render the last frame stepped (unless `render` is false, for a
+     * hidden page). The multiple is of real time, not of the display's
+     * refresh, so 4x is 4x on a 60 Hz and a 120 Hz screen alike.
+     *
+     * The core shares the page's one thread, so the call returns after
+     * `budget_ms` host milliseconds however far behind the target the
+     * machine still is (at least one due frame always runs), and what it
+     * could not reach is forgiven, not owed: a host that cannot hold the
+     * multiple runs as fast as the budget allows. Returns the number of
+     * frames stepped.
+     *
+     * The mixed audio is produced as usual; fast-forwarded, it is noise,
+     * so the page drains `take_audio` and drops it. A netplay session is
+     * paced by its peers and runs as `run` would.
+     * @param {number} now_ms
+     * @param {number} multiple
+     * @param {number} budget_ms
+     * @param {boolean} render
+     * @returns {number}
+     */
+    run_warp(now_ms, multiple, budget_ms, render) {
+        const ret = wasm.webemu_run_warp(this.__wbg_ptr, now_ms, multiple, budget_ms, render);
         if (ret[2]) {
             throw takeFromExternrefTable0(ret[1]);
         }
@@ -1372,6 +1582,9 @@ function __wbg_get_imports() {
     };
 }
 
+const WebCdFinalization = (typeof FinalizationRegistry === 'undefined')
+    ? { register: () => {}, unregister: () => {} }
+    : new FinalizationRegistry(ptr => wasm.__wbg_webcd_free(ptr, 1));
 const WebEmuFinalization = (typeof FinalizationRegistry === 'undefined')
     ? { register: () => {}, unregister: () => {} }
     : new FinalizationRegistry(ptr => wasm.__wbg_webemu_free(ptr, 1));
@@ -1380,6 +1593,12 @@ function addToExternrefTable0(obj) {
     const idx = wasm.__externref_table_alloc();
     wasm.__wbindgen_externrefs.set(idx, obj);
     return idx;
+}
+
+function _assertClass(instance, klass) {
+    if (!(instance instanceof klass)) {
+        throw new Error(`expected instance of ${klass.name}`);
+    }
 }
 
 function getArrayF32FromWasm0(ptr, len) {
