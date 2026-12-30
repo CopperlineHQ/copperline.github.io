@@ -170,11 +170,32 @@ const title = (name) => name.replace(/(\.(adf|adz|dms|ipf|scp|gz|zip|cue|chd|nrg
 
 // What is in each drive when the machine starts. try.js says so in its status
 // line, however the disk got here: picked, dropped, linked or fetched.
-const queued = { DF0: null, DF1: null, CD: null };
+const queued = { DF0: null, DF1: null, CD: null, HD: null };
 let linked = params.get('df0') ? baseName(params.get('df0').split(/[?#]/)[0]) : null;
 let onQueued = null;
 let linkProblem = null;
-const READY = /^ready - (boots the open-source AROS ROM|(DF[01]|CD): .* at boot)$/;
+const READY = /^ready - (boots the open-source AROS ROM|(DF[01]|CD|WHDLoad): .* at boot)$/;
+
+// A WHDLoad game goes on the hard disk of an A1200. One that needs a
+// Kickstart the page does not have waits for it: { name, rom }.
+let shortOfRom = null;
+
+function readWhdloadStatus(text) {
+  const ready = /^WHDLoad: (.+) \(starts when the A1200 boots\)$/.exec(text);
+  const short = /^WHDLoad: (.+) needs Kickstart (?:([\d.]+(?: or [\d.]+)*): )?/.exec(text);
+  if (ready) queued.HD = ready[1];
+  if (short) shortOfRom = { name: short[1], rom: short[2] ? `Kickstart ${short[2]}` : 'a Kickstart ROM' };
+  // Picked while a machine runs, a game starts at once and is never "ready".
+  const started = text.startsWith('booted ') && runningGame() === shortOfRom?.name;
+  if (ready || started || text === 'Kickstart remembered for WHDLoad games') shortOfRom = null;
+}
+
+// The name of the game in the running machine. A saved state can bring one
+// back too, so take it from try.js's status bar, which lists it last.
+function runningGame() {
+  if (machine()?.whdload_id?.() === undefined) return null;
+  return /WHDLoad: (.+)$/.exec($('ledbar').textContent)?.[1] ?? 'WHDLoad game';
+}
 
 new MutationObserver(() => {
   const text = status.textContent;
@@ -184,6 +205,7 @@ new MutationObserver(() => {
     if (disk[1] === 'DF0') linked = null;
     onQueued?.();
   }
+  readWhdloadStatus(text);
   const ejected = /^(DF[01]|CD) ejected/.exec(text);
   if (ejected) queued[ejected[1]] = null;
   if (/^disk (fetch failed|URL:)/.test(text)) {
@@ -200,7 +222,9 @@ new MutationObserver(() => {
 }).observe(status, { childList: true, characterData: true, subtree: true });
 
 const cd32Chosen = () => $('machine').value === 'CD32';
-const firstUp = () => (cd32Chosen() ? queued.CD : queued.DF0 ?? linked ?? queued.DF1);
+// The game waits while another machine is chosen, and starts ahead of a disk.
+const queuedGame = () => ($('machine').value === 'A1200' ? queued.HD : null);
+const firstUp = () => (cd32Chosen() ? queued.CD : queuedGame() ?? queued.DF0 ?? linked ?? queued.DF1);
 
 function pick(select, value) {
   if (select.value === value) return;
@@ -233,8 +257,21 @@ async function playSample() {
   $('boot').click();
 }
 
-$('start').addEventListener('click', () => (firstUp() ? $('boot').click() : playSample()));
+$('start').addEventListener('click', () => {
+  if (shortOfRom) $('whdload').click();
+  else if (firstUp()) $('boot').click();
+  else playSample();
+});
 $('start-open').addEventListener('click', () => $(cd32Chosen() ? 'cd' : 'df0').click());
+// One picker takes games and the Kickstarts they need.
+for (const id of ['start-whdload', 'df0-whdload', 'cd-whdload', 'whdload-rom']) {
+  $(id).addEventListener('click', () => $('whdload').click());
+}
+$('ejectwhdload').addEventListener('click', () => {
+  queued.HD = null;
+  shortOfRom = null;
+  refresh();
+});
 $('start-bare').addEventListener('click', () => $('boot').click());
 
 function refreshStart() {
@@ -243,12 +280,14 @@ function refreshStart() {
   const cd32 = cd32Chosen();
   // While netplay sets up, the drives are its own and so is the start.
   setHidden($('start-box'), $('df0').disabled);
-  setHidden($('start'), cd32 && !name);
-  setText($('start'), name ? `Start ${title(name)}` : 'Play Galaforce');
-  setHidden($('start-credit'), cd32 || Boolean(name));
-  setText($('start-open'), `Open a ${name ? 'different ' : ''}${cd32 ? 'CD' : 'disk'}\u2026`);
-  setText($('start-bare'), `Start without a ${cd32 ? 'CD' : 'disk'}`);
-  setHidden($('start-bare'), Boolean(name));
+  const game = queuedGame();
+  setHidden($('start'), cd32 && !name && !shortOfRom);
+  setText($('start'), shortOfRom ? `Choose ${shortOfRom.rom}\u2026` : name ? `Start ${title(name)}` : 'Play Galaforce');
+  setHidden($('start-credit'), cd32 || Boolean(name || shortOfRom));
+  setText($('start-open'), `Open a ${name && !game ? 'different ' : ''}${cd32 ? 'CD' : 'disk'}\u2026`);
+  setText($('start-whdload'), `${game || shortOfRom ? 'Another ' : ''}WHDLoad game\u2026`);
+  setText($('start-bare'), `Start without ${shortOfRom ? 'the game' : cd32 ? 'a CD' : 'a disk'}`);
+  setHidden($('start-bare'), Boolean(name) && !shortOfRom);
   for (const id of ['start', 'start-bare']) {
     if ($(id).dataset.ready === String(ready)) continue;
     $(id).dataset.ready = String(ready);
@@ -273,10 +312,14 @@ function refreshSlot(id, control, name, empty) {
 
 function refreshHint(emu) {
   const mode = joyMode();
+  // The CD32's pad is too tall to make room for on a short phone.
+  page.classList.toggle('touch-joy', mode === 'touch' && !cd32Chosen());
   let text = 'Click the picture to use the mouse, Esc to let go.';
-  if (emu?.disk_name(0) === SAMPLE.file) {
-    text = emu.emulated_seconds() < SAMPLE.loadSeconds ? 'Loading takes about 20 seconds. ' : '';
-    text += mode === 'touch' ? 'Fire starts a game.' : 'Space starts a game: arrows move, Return fires.';
+  if (emu?.disk_name(0) === SAMPLE.file && !runningGame()) {
+    const loading = emu.emulated_seconds() < SAMPLE.loadSeconds ? 'Loading takes about 20 seconds. ' : '';
+    // One line on a phone: a second would take room from the joystick.
+    if (mode === 'touch') text = loading || 'Fire starts a game.';
+    else text = `${loading}Space starts a game: arrows move, Return fires.`;
   } else if (touchFirst) {
     text = mode === 'touch' ? '' : 'Drag on the picture to move the mouse, tap to click.';
   }
@@ -288,14 +331,21 @@ function refreshHint(emu) {
 function refresh() {
   const emu = machine();
   const cd32 = emu ? emu.cd_led() !== undefined : cd32Chosen();
+  const game = emu ? runningGame() : queuedGame();
+  const df1 = (emu ? emu.disk_name(1) : queued.DF1) ?? null;
+  setHidden($('slot-hd'), !game && !shortOfRom);
   setHidden($('slot-df0'), cd32);
-  setHidden($('slot-df1'), cd32);
+  // The row is short of room for three drives, and a game seldom needs DF1.
+  setHidden($('slot-df1'), cd32 || Boolean((game || shortOfRom) && !df1));
   setHidden($('slot-cd'), !cd32);
   refreshSlot('slot-df0', 'df0', (emu ? emu.disk_name(0) : queued.DF0 ?? linked) ?? null, 'Insert disk');
-  refreshSlot('slot-df1', 'df1', (emu ? emu.disk_name(1) : queued.DF1) ?? null, 'Insert disk');
+  refreshSlot('slot-df1', 'df1', df1, 'Insert disk');
   refreshSlot('slot-cd', 'cd', (emu ? emu.cd_name() : queued.CD) ?? null, 'Insert CD');
+  refreshSlot('slot-hd', 'whdload', game, shortOfRom ? `Needs ${shortOfRom.rom}` : '');
+  setHidden($('whdload-rom'), !shortOfRom);
+  if (shortOfRom) setText($('whdload-rom'), `Choose ${shortOfRom.rom} for ${shortOfRom.name}\u2026`);
 
-  $('activity').classList.toggle('on', Boolean(emu && (cd32 ? emu.cd_led() : emu.fdd_led())));
+  $('activity').classList.toggle('on', Boolean(emu && (cd32 ? emu.cd_led() : emu.fdd_led() || emu.hdd_led())));
   const track = emu && !cd32 ? emu.fdd_track() : undefined;
   if (track !== undefined) setText($('track'), String(track).padStart(3, '0'));
   else if (!emu) setText($('track'), '---');
