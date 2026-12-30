@@ -12,7 +12,7 @@
 // no version dance beyond bumping CACHE when the precache list changes
 // shape.
 
-const CACHE = 'copperline-try-v1.5.0-site-2';
+const CACHE = 'copperline-try-v1.5.0-site-3';
 
 const PRECACHE = [
   './',
@@ -34,6 +34,8 @@ const PRECACHE = [
   './present-2d.js',
   './warp.js',
   './cd-files.js',
+  './zip-files.js',
+  './whdload-files.js',
   './rom-images.js',
   './serial-telnet.js',
   './audio-worklet.js',
